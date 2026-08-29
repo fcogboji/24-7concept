@@ -32,7 +32,7 @@ function Sparks() {
 
 function AssistantBubble({ children }: { children: React.ReactNode }) {
   return (
-    <div className="max-w-[78%] rounded-2xl rounded-tl-md bg-gray-100 px-3.5 py-2.5 text-sm leading-snug text-gray-700">
+    <div className="w-fit max-w-[78%] rounded-2xl rounded-tl-md bg-gray-100 px-3.5 py-2.5 text-sm leading-snug text-gray-700">
       {children}
     </div>
   );
@@ -41,7 +41,7 @@ function AssistantBubble({ children }: { children: React.ReactNode }) {
 function VisitorBubble({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="ml-auto max-w-[80%] rounded-2xl rounded-tr-md px-3.5 py-2.5 text-sm leading-snug text-white"
+      className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-tr-md px-3.5 py-2.5 text-sm leading-snug text-white"
       style={{ backgroundColor: LAND.green }}
     >
       {children}

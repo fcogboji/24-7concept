@@ -58,6 +58,10 @@ const variantStyle: Record<NonNullable<BrandLogoProps["variant"]>, VariantStyle>
 export const BTN_BRAND = "btn-brand";
 export const BTN_BRAND_OUTLINE = "btn-brand-outline";
 
+/** Landing hero / band CTAs — content-width on mobile, larger from sm up. */
+export const BTN_LANDING_HERO =
+  "inline-flex min-h-[48px] w-auto items-center justify-center gap-2 rounded-full px-6 text-base font-semibold sm:min-h-[56px] sm:px-8";
+
 /** Landing-page CTAs — vibrant orange (#FF9500); see globals.css `.btn-forest`. */
 export const BTN_FOREST = "btn-forest text-white";
 export const BTN_FOREST_OUTLINE = "btn-forest-outline";

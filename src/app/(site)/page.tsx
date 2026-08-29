@@ -7,7 +7,7 @@ import { isPaystackEnabled } from "@/lib/paystack-env";
 import { getPublicAppUrl } from "@/lib/public-app-url";
 import { widgetDemoScriptUrl } from "@/lib/widget-embed-snippet";
 import { LegalFooterLinks } from "@/components/legal-footer-links";
-import { BrandLogo, BTN_FOREST } from "@/components/brand-logo";
+import { BrandLogo, BTN_FOREST, BTN_LANDING_HERO } from "@/components/brand-logo";
 import { LAND } from "@/lib/brand";
 import { MarketingHeader } from "@/components/marketing-header";
 import { DemoOpenButton } from "@/components/demo-open-button";
@@ -297,13 +297,13 @@ export default async function HomePage() {
                 <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
                   <Link
                     href="/register"
-                    className={`inline-flex min-h-[56px] w-full max-w-[340px] items-center justify-center gap-2 rounded-full px-8 text-base font-semibold text-white sm:w-auto sm:max-w-none ${BTN_FOREST}`}
+                    className={`${BTN_LANDING_HERO} text-white ${BTN_FOREST}`}
                   >
                     Start Free Trial
                     <ArrowRight />
                   </Link>
                   <DemoOpenButton
-                    className={`inline-flex min-h-[56px] w-full max-w-[340px] items-center justify-center gap-2 rounded-full px-8 text-base font-semibold text-white sm:w-auto sm:max-w-none ${BTN_FOREST}`}
+                    className={`${BTN_LANDING_HERO} text-white ${BTN_FOREST}`}
                     icon={
                       <svg
                         className="h-5 w-5"
@@ -466,7 +466,7 @@ export default async function HomePage() {
             </p>
             <Link
               href="/register"
-              className={`mt-8 inline-flex min-h-[56px] w-full max-w-[340px] items-center justify-center gap-2 rounded-full px-8 text-base font-semibold text-white sm:w-auto sm:max-w-none ${BTN_FOREST}`}
+              className={`mt-8 ${BTN_LANDING_HERO} text-white ${BTN_FOREST}`}
             >
               Start Free Trial
               <ArrowRight />
