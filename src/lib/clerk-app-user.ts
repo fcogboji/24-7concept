@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -9,8 +10,11 @@ function isUniqueViolation(e: unknown): boolean {
 /**
  * Resolves the signed-in Clerk user to our Prisma User (create or link by email on first sign-in).
  * Uses upsert + retry so concurrent dashboard requests cannot hit duplicate `email` creates.
+ *
+ * Wrapped in `cache()` so layout + page (and nested server components) in the same request
+ * share one Clerk lookup and one DB round-trip instead of repeating both.
  */
-export async function getOrCreateAppUser() {
+export const getOrCreateAppUser = cache(async function getOrCreateAppUser() {
   const { userId } = await auth();
   if (!userId) return null;
 
@@ -69,4 +73,4 @@ export async function getOrCreateAppUser() {
     }
     throw e;
   }
-}
+});

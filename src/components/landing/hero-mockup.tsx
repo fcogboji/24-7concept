@@ -156,7 +156,7 @@ export function HeroMockup() {
           <span className="flex gap-1.5" aria-hidden>
             <span className="h-2.5 w-2.5 rounded-full bg-red-300" />
             <span className="h-2.5 w-2.5 rounded-full bg-amber-300" />
-            <span className="h-2.5 w-2.5 rounded-full bg-emerald-300" />
+            <span className="h-2.5 w-2.5 rounded-full bg-orange-300" />
           </span>
           <div className="mx-auto flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs sm:text-[10px] text-gray-400 shadow-sm">
             <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.5} aria-hidden>

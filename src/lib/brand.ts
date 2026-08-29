@@ -11,19 +11,19 @@ export const BRAND = {
 } as const;
 
 /**
- * Landing page palette: one green accent on white, with a near-black green ink for
- * headings. Kept separate from `BRAND` (the multicolour app/logo palette).
+ * Landing page palette: orange accent on white (CTA + highlights). Logo uses `BRAND`, not `LAND`.
  */
 export const LAND = {
-  green: "#1C7C4A",
-  greenDark: "#14603A",
-  greenMid: "#2E9160",
+  /** Primary landing accent — matches CTA buttons (#FF9500). */
+  green: "#FF9500",
+  greenDark: "#E88700",
+  greenMid: "#FFB347",
   /** Section wash / icon tiles. */
-  greenSoft: "#E9F4EE",
-  greenFaint: "#F5FAF7",
+  greenSoft: "#FFF0DB",
+  greenFaint: "#FFFAF3",
   ink: "#12332A",
   body: "#5A6B62",
-  line: "#E4EDE8",
+  line: "#EDE8E4",
 } as const;
 
 /** Per-letter colours of the "faztino" wordmark. */

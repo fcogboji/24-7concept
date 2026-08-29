@@ -303,8 +303,7 @@ export default async function HomePage() {
                     <ArrowRight />
                   </Link>
                   <DemoOpenButton
-                    className="inline-flex min-h-[56px] w-full max-w-[340px] items-center justify-center gap-2 rounded-full border border-gray-200 bg-white px-8 text-base font-semibold shadow-sm transition hover:border-gray-300 sm:w-auto sm:max-w-none"
-                    style={{ color: LAND.ink }}
+                    className={`inline-flex min-h-[56px] w-full max-w-[340px] items-center justify-center gap-2 rounded-full px-8 text-base font-semibold text-white sm:w-auto sm:max-w-none ${BTN_FOREST}`}
                     icon={
                       <svg
                         className="h-5 w-5"

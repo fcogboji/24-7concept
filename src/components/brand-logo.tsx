@@ -58,8 +58,8 @@ const variantStyle: Record<NonNullable<BrandLogoProps["variant"]>, VariantStyle>
 export const BTN_BRAND = "btn-brand";
 export const BTN_BRAND_OUTLINE = "btn-brand-outline";
 
-/** Landing-page CTAs — solid forest green; does not affect logo / feature icons. */
-export const BTN_FOREST = "btn-forest";
+/** Landing-page CTAs — vibrant orange (#FF9500); see globals.css `.btn-forest`. */
+export const BTN_FOREST = "btn-forest text-white";
 export const BTN_FOREST_OUTLINE = "btn-forest-outline";
 
 /** Inline gradient when a className alone is awkward (e.g. style= props). */

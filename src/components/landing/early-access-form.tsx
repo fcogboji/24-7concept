@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { BTN_FOREST, BTN_FOREST_OUTLINE } from "@/components/brand-logo";
 
 type Feature = "phone" | "whatsapp";
 
@@ -68,10 +69,8 @@ export function EarlyAccessForm() {
                 role="checkbox"
                 aria-checked={selected}
                 onClick={() => toggle(feature)}
-                className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
-                  selected
-                    ? "border-emerald-700 bg-emerald-700 text-white"
-                    : "border-emerald-200 bg-white text-emerald-900 hover:border-emerald-400"
+                className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                  selected ? `${BTN_FOREST} border border-transparent` : BTN_FOREST_OUTLINE
                 }`}
               >
                 {selected ? "✓ " : ""}
@@ -94,12 +93,12 @@ export function EarlyAccessForm() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@business.com"
-          className="min-h-12 flex-1 rounded-full border border-emerald-200 bg-white px-5 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/15"
+          className="land-field min-h-12 flex-1 rounded-full px-5 text-sm text-gray-900 placeholder:text-gray-400"
         />
         <button
           type="submit"
           disabled={status === "saving" || status === "saved"}
-          className="min-h-12 rounded-full bg-emerald-800 px-6 text-sm font-semibold text-white transition hover:bg-emerald-900 disabled:cursor-not-allowed disabled:opacity-60"
+          className={`min-h-12 rounded-full px-6 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 ${BTN_FOREST}`}
         >
           {status === "saving" ? "Joining…" : status === "saved" ? "Joined" : "Join early access"}
         </button>
@@ -107,7 +106,7 @@ export function EarlyAccessForm() {
 
       <p
         className={`mt-3 min-h-5 text-center text-xs ${
-          status === "error" ? "text-red-700" : "text-emerald-900/70"
+          status === "error" ? "text-red-700" : "land-muted-text"
         }`}
         role="status"
       >

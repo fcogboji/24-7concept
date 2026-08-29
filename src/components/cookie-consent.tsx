@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
+import { BTN_FOREST, BTN_FOREST_OUTLINE } from "@/components/brand-logo";
 
 const STORAGE_KEY = "faztino_cookie_consent_v1";
 
@@ -24,6 +25,7 @@ export function CookieConsent() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  const isLanding = pathname === "/";
   const visible = !pathname?.startsWith("/admin") && consent === null;
 
   useEffect(() => {
@@ -58,11 +60,14 @@ export function CookieConsent() {
             We use essential cookies to run the service (e.g. sign-in). If you are in the{" "}
             <strong>EEA</strong> or <strong>UK</strong>, we ask for your choice before we use
             non-essential cookies. You can read more in our{" "}
-            <Link href="/privacy" className="font-medium text-teal-800 underline">
+            <Link href="/privacy" className={isLanding ? "land-accent-link" : "font-medium text-teal-800 underline"}>
               Privacy Policy
             </Link>{" "}
             and{" "}
-            <Link href="/privacy#cookies" className="font-medium text-teal-800 underline">
+            <Link
+              href="/privacy#cookies"
+              className={isLanding ? "land-accent-link" : "font-medium text-teal-800 underline"}
+            >
               cookie policy
             </Link>
             .
@@ -72,14 +77,18 @@ export function CookieConsent() {
           <button
             type="button"
             onClick={() => save("essential")}
-            className="btn-brand-outline min-h-12 rounded-full px-4 py-2.5 text-sm font-semibold touch-manipulation"
+            className={`min-h-12 rounded-full px-4 py-2.5 text-sm font-semibold touch-manipulation ${
+              isLanding ? BTN_FOREST_OUTLINE : "btn-brand-outline"
+            }`}
           >
             Essential only
           </button>
           <button
             type="button"
             onClick={() => save("accepted")}
-            className="btn-brand min-h-12 rounded-full px-4 py-2.5 text-sm font-semibold text-white touch-manipulation"
+            className={`min-h-12 rounded-full px-4 py-2.5 text-sm font-semibold text-white touch-manipulation ${
+              isLanding ? BTN_FOREST : "btn-brand"
+            }`}
           >
             Accept
           </button>

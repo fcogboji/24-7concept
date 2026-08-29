@@ -20,6 +20,8 @@ html.cookie-banner-open [data-nestbot-embed] {
   --brand-navy: #1f2a44;
   --brand-forest: #1c7c4a;
   --brand-forest-hover: #14603a;
+  --brand-landing-cta: #ff9500;
+  --brand-landing-cta-hover: #e88700;
   --brand-mix: linear-gradient(
     120deg,
     #00a09d 0%,
@@ -121,29 +123,69 @@ body {
   box-shadow: inset 0 0 0 1.5px rgba(113, 75, 103, 0.45);
 }
 
-/* Landing CTAs — solid forest green from brand reference */
+/* Landing CTAs — vibrant orange (#FF9500). Stable class names avoid SSR/client hydration drift. */
 .btn-forest {
-  background-color: var(--brand-forest);
-  color: #fff;
+  background-color: #ff9500 !important;
+  background-image: none !important;
+  color: #fff !important;
   border: none;
-  box-shadow: 0 12px 26px -12px rgba(28, 124, 74, 0.5);
+  box-shadow: 0 12px 26px -12px rgba(255, 149, 0, 0.45);
   transition: background-color 0.2s ease, opacity 0.2s ease;
 }
 .btn-forest:hover:not(:disabled) {
-  background-color: var(--brand-forest-hover);
+  background-color: #e88700 !important;
 }
 .btn-forest:disabled {
   opacity: 0.6;
 }
 
 .btn-forest-outline {
-  background-color: #fff;
-  color: var(--brand-forest);
-  border: 1.5px solid var(--brand-forest);
+  background-color: #fff !important;
+  background-image: none !important;
+  color: #ff9500 !important;
+  border: 1.5px solid #ff9500;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 .btn-forest-outline:hover:not(:disabled) {
-  background-color: rgba(28, 124, 74, 0.06);
+  background-color: rgba(255, 149, 0, 0.08) !important;
+}
+
+.land-accent-text {
+  color: #ff9500;
+}
+
+.land-accent-badge {
+  background-color: #fff7ed;
+  color: #ff9500;
+}
+
+.land-accent-border {
+  border-color: #fed7aa;
+}
+
+.land-field {
+  border: 1px solid #fed7aa;
+  background-color: #fff;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.land-field:focus {
+  border-color: #ff9500;
+  box-shadow: 0 0 0 2px rgba(255, 149, 0, 0.15);
+}
+
+.land-muted-text {
+  color: rgba(154, 52, 18, 0.7);
+}
+
+.land-accent-fill {
+  fill: #ff9500;
+}
+
+.land-accent-link {
+  color: #ff9500;
+  font-weight: 500;
+  text-decoration-line: underline;
 }
 
 

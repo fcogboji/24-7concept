@@ -56,7 +56,7 @@ export function DemoVideoSection({ video, label }: { video: DemoVideo; label: st
                 />
                 <span className="absolute inset-0 bg-black/25 transition group-hover:bg-black/15" />
                 <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow-lg transition group-hover:scale-105">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill={LAND.green} aria-hidden>
+                  <svg width="24" height="24" viewBox="0 0 24 24" className="land-accent-fill" aria-hidden>
                     <path d="M8 5.5l11 6.5-11 6.5z" />
                   </svg>
                 </span>

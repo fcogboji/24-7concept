@@ -146,7 +146,7 @@ export function CapabilitiesSection() {
                 >
                   <CapabilityIcon name={feature.icon} />
                 </span>
-                <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-sm font-bold uppercase tracking-wide text-emerald-700 sm:text-xs">
+                <span className="land-accent-badge rounded-full px-2.5 py-1 text-sm font-bold uppercase tracking-wide sm:text-xs">
                   Available now
                 </span>
               </div>
@@ -162,7 +162,7 @@ export function CapabilitiesSection() {
 
         <div
           id="early-access"
-          className="mt-14 overflow-hidden rounded-3xl border border-emerald-100 px-5 py-10 text-center sm:px-10 sm:py-12"
+          className="land-accent-border mt-14 overflow-hidden rounded-3xl border px-5 py-10 text-center sm:px-10 sm:py-12"
           style={{ backgroundColor: LAND.greenFaint }}
         >
           <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-sm font-bold uppercase tracking-[0.16em] text-amber-800 sm:text-xs">
@@ -180,8 +180,8 @@ export function CapabilitiesSection() {
           </p>
 
           <div className="mx-auto mt-8 grid max-w-3xl gap-4 text-left sm:grid-cols-2">
-            <article className="rounded-2xl border border-emerald-100 bg-white p-5">
-              <div className="flex items-center gap-3" style={{ color: LAND.green }}>
+            <article className="land-accent-border rounded-2xl border bg-white p-5">
+              <div className="flex items-center gap-3 land-accent-text">
                 <ChannelIcon type="phone" />
                 <h4 className="font-bold" style={{ color: LAND.ink }}>
                   AI phone answering
@@ -192,8 +192,8 @@ export function CapabilitiesSection() {
                 summaries and transcripts.
               </p>
             </article>
-            <article className="rounded-2xl border border-emerald-100 bg-white p-5">
-              <div className="flex items-center gap-3" style={{ color: LAND.green }}>
+            <article className="land-accent-border rounded-2xl border bg-white p-5">
+              <div className="flex items-center gap-3 land-accent-text">
                 <ChannelIcon type="whatsapp" />
                 <h4 className="font-bold" style={{ color: LAND.ink }}>
                   Inbound WhatsApp AI
@@ -209,7 +209,7 @@ export function CapabilitiesSection() {
           <EarlyAccessForm />
           <p className="mt-5 text-xs" style={{ color: LAND.body }}>
             Want to use what is live now?{" "}
-            <Link href="/register" className="font-semibold underline underline-offset-2" style={{ color: LAND.green }}>
+            <Link href="/register" className="land-accent-link font-semibold underline-offset-2">
               Start the website assistant trial
             </Link>
             .
