@@ -256,7 +256,7 @@ export default async function HomePage() {
 
       <main>
         {/* ---------------------------------- hero --------------------------------- */}
-        <section className="relative overflow-hidden" style={{ backgroundColor: LAND.greenFaint }}>
+        <section className="relative overflow-hidden bg-white">
           <div className="mx-auto max-w-6xl px-4 pb-20 pt-12 sm:px-6 sm:pt-16 lg:pb-28 lg:pt-20">
             <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-10">
               {/* copy */}

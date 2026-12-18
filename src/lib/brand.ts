@@ -11,19 +11,18 @@ export const BRAND = {
 } as const;
 
 /**
- * Landing page palette: orange accent on white (CTA + highlights). Logo uses `BRAND`, not `LAND`.
+ * Landing page palette: dashboard teal, pale teal, and deep navy.
  */
 export const LAND = {
-  /** Primary landing accent — matches CTA buttons (#FF9500). */
-  green: "#FF9500",
-  greenDark: "#E88700",
-  greenMid: "#FFB347",
-  /** Section wash / icon tiles. */
-  greenSoft: "#FFF0DB",
-  greenFaint: "#FFFAF3",
-  ink: "#12332A",
-  body: "#5A6B62",
-  line: "#EDE8E4",
+  /** Legacy keys remain for components that consume the shared palette. */
+  green: "#0D9488",
+  greenDark: "#0B7F6F",
+  greenMid: "#2DD4BF",
+  greenSoft: "#CCFBF1",
+  greenFaint: "#F0FDFA",
+  ink: "#101F46",
+  body: "#536176",
+  line: "#E3EAF5",
 } as const;
 
 /** Per-letter colours of the "faztino" wordmark. */

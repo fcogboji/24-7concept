@@ -32,7 +32,33 @@ export function CookieConsent() {
     const cls = "cookie-banner-open";
     if (visible) document.documentElement.classList.add(cls);
     else document.documentElement.classList.remove(cls);
-    return () => document.documentElement.classList.remove(cls);
+
+    // The widget lives in a shadow DOM and has a higher inline z-index than
+    // the page, so hide its host while the consent dialog needs interaction.
+    const syncWidgetVisibility = () => {
+      document.querySelectorAll<HTMLElement>('[data-faztino-embed="1"]').forEach((host) => {
+        if (visible) {
+          host.style.setProperty("display", "none", "important");
+          host.style.setProperty("pointer-events", "none", "important");
+        } else {
+          host.style.removeProperty("display");
+          host.style.removeProperty("pointer-events");
+        }
+      });
+    };
+
+    syncWidgetVisibility();
+    const observer = new MutationObserver(syncWidgetVisibility);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => {
+      observer.disconnect();
+      document.documentElement.classList.remove(cls);
+      document.querySelectorAll<HTMLElement>('[data-faztino-embed="1"]').forEach((host) => {
+        host.style.removeProperty("display");
+        host.style.removeProperty("pointer-events");
+      });
+    };
   }, [visible]);
 
   function save(choice: ConsentValue) {
