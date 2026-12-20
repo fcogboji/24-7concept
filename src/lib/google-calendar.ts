@@ -4,6 +4,7 @@
  */
 
 import { prisma } from "./prisma";
+import { decryptCalendarTokens, encryptCalendarTokens, isTokenEncrypted } from "./calendar-token-encryption";
 
 const GOOGLE_AUTH_URL = "https://accounts.google.com/o/oauth2/v2/auth";
 const GOOGLE_TOKEN_URL = "https://oauth2.googleapis.com/token";
@@ -21,7 +22,7 @@ export interface GoogleCalendarEvent {
 /**
  * Get OAuth authorization URL
  */
-export function getGoogleAuthUrl(userId: string): string {
+export function getGoogleAuthUrl(state: string): string {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   if (!clientId) {
     throw new Error("GOOGLE_CLIENT_ID not configured");
@@ -40,7 +41,7 @@ export function getGoogleAuthUrl(userId: string): string {
     ].join(" "),
     access_type: "offline",
     prompt: "consent",
-    state: userId, // Pass userId to identify who's connecting
+    state,
   });
 
   return `${GOOGLE_AUTH_URL}?${params.toString()}`;
@@ -114,6 +115,7 @@ export async function refreshGoogleToken(refreshToken: string) {
   return response.json() as Promise<{
     access_token: string;
     expires_in: number;
+    refresh_token?: string;
   }>;
 }
 
@@ -145,27 +147,42 @@ async function getValidAccessToken(connectionId: string): Promise<string> {
     throw new Error("Calendar connection not found");
   }
 
+  const tokens = decryptCalendarTokens(connection);
+  // Opportunistically encrypt legacy plaintext rows when they are next used.
+  if (!isTokenEncrypted(connection.accessToken) || (connection.refreshToken && !isTokenEncrypted(connection.refreshToken))) {
+    const encrypted = encryptCalendarTokens(tokens);
+    await prisma.calendarConnection.update({
+      where: { id: connectionId },
+      data: { accessToken: encrypted.accessToken, refreshToken: encrypted.refreshToken },
+    });
+  }
+
   // Check if token is expired or about to expire (5 min buffer)
   const now = new Date();
   const expiresAt = connection.tokenExpiresAt;
   const needsRefresh = !expiresAt || expiresAt.getTime() - now.getTime() < 5 * 60 * 1000;
 
-  if (needsRefresh && connection.refreshToken) {
-    const tokens = await refreshGoogleToken(connection.refreshToken);
-    const newExpiresAt = new Date(Date.now() + tokens.expires_in * 1000);
+  if (needsRefresh && tokens.refreshToken) {
+    const refreshed = await refreshGoogleToken(tokens.refreshToken);
+    const newExpiresAt = new Date(Date.now() + refreshed.expires_in * 1000);
+    const encrypted = encryptCalendarTokens({
+      accessToken: refreshed.access_token,
+      refreshToken: refreshed.refresh_token ?? tokens.refreshToken,
+    });
 
     await prisma.calendarConnection.update({
       where: { id: connectionId },
       data: {
-        accessToken: tokens.access_token,
+        accessToken: encrypted.accessToken,
         tokenExpiresAt: newExpiresAt,
+        ...(refreshed.refresh_token ? { refreshToken: encrypted.refreshToken } : {}),
       },
     });
 
-    return tokens.access_token;
+    return refreshed.access_token;
   }
 
-  return connection.accessToken;
+  return tokens.accessToken;
 }
 
 /**

@@ -4,6 +4,7 @@
  */
 
 import { prisma } from "./prisma";
+import { decryptCalendarTokens, encryptCalendarTokens, isTokenEncrypted } from "./calendar-token-encryption";
 
 const MICROSOFT_AUTH_URL = "https://login.microsoftonline.com/common/oauth2/v2.0/authorize";
 const MICROSOFT_TOKEN_URL = "https://login.microsoftonline.com/common/oauth2/v2.0/token";
@@ -21,7 +22,7 @@ export interface MicrosoftCalendarEvent {
 /**
  * Get OAuth authorization URL
  */
-export function getMicrosoftAuthUrl(userId: string): string {
+export function getMicrosoftAuthUrl(state: string): string {
   const clientId = process.env.MICROSOFT_CLIENT_ID;
   if (!clientId) {
     throw new Error("MICROSOFT_CLIENT_ID not configured");
@@ -34,7 +35,7 @@ export function getMicrosoftAuthUrl(userId: string): string {
     response_type: "code",
     redirect_uri: redirectUri,
     scope: ["Calendars.ReadWrite", "offline_access", "User.Read"].join(" "),
-    state: userId, // Pass userId to identify who's connecting
+    state,
     response_mode: "query",
   });
 
@@ -143,22 +144,36 @@ async function getValidAccessToken(connectionId: string): Promise<string> {
     throw new Error("Calendar connection not found");
   }
 
+  const tokens = decryptCalendarTokens(connection);
+  // Opportunistically encrypt legacy plaintext rows when they are next used.
+  if (!isTokenEncrypted(connection.accessToken) || (connection.refreshToken && !isTokenEncrypted(connection.refreshToken))) {
+    const encrypted = encryptCalendarTokens(tokens);
+    await prisma.calendarConnection.update({
+      where: { id: connectionId },
+      data: { accessToken: encrypted.accessToken, refreshToken: encrypted.refreshToken },
+    });
+  }
+
   // Check if token is expired or about to expire (5 min buffer)
   const now = new Date();
   const expiresAt = connection.tokenExpiresAt;
   const needsRefresh = !expiresAt || expiresAt.getTime() - now.getTime() < 5 * 60 * 1000;
 
-  if (needsRefresh && connection.refreshToken) {
-    const tokens = await refreshMicrosoftToken(connection.refreshToken);
-    const newExpiresAt = new Date(Date.now() + tokens.expires_in * 1000);
+  if (needsRefresh && tokens.refreshToken) {
+    const refreshed = await refreshMicrosoftToken(tokens.refreshToken);
+    const newExpiresAt = new Date(Date.now() + refreshed.expires_in * 1000);
 
     // Microsoft sometimes returns a new refresh token
-    const updateData: { accessToken: string; tokenExpiresAt: Date; refreshToken?: string } = {
-      accessToken: tokens.access_token,
+    const updateTokens = encryptCalendarTokens({
+      accessToken: refreshed.access_token,
+      refreshToken: refreshed.refresh_token ?? tokens.refreshToken,
+    });
+    const updateData: { accessToken: string; tokenExpiresAt: Date; refreshToken?: string | null } = {
+      accessToken: updateTokens.accessToken,
       tokenExpiresAt: newExpiresAt,
     };
-    if (tokens.refresh_token) {
-      updateData.refreshToken = tokens.refresh_token;
+    if (refreshed.refresh_token) {
+      updateData.refreshToken = updateTokens.refreshToken;
     }
 
     await prisma.calendarConnection.update({
@@ -166,10 +181,10 @@ async function getValidAccessToken(connectionId: string): Promise<string> {
       data: updateData,
     });
 
-    return tokens.access_token;
+    return refreshed.access_token;
   }
 
-  return connection.accessToken;
+  return tokens.accessToken;
 }
 
 /**

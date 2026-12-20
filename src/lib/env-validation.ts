@@ -88,7 +88,7 @@ export function getValidatedEnv(): Env {
     return cachedEnv;
   } catch (error) {
     if (error instanceof z.ZodError) {
-      const missingVars = error.errors.map((e) => `  - ${e.path.join(".")}: ${e.message}`).join("\n");
+      const missingVars = error.issues.map((e) => `  - ${e.path.join(".")}: ${e.message}`).join("\n");
 
       console.error("\nL Environment validation failed:\n");
       console.error(missingVars);

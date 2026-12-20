@@ -128,6 +128,21 @@ function getChatBotGlobalRatelimit(): Ratelimit | null {
   return chatBotGlobalRatelimit;
 }
 
+/** Public demo assistant budget — keep unauthenticated traffic from opening a large AI bill. */
+let demoBotGlobalRatelimit: Ratelimit | null = null;
+function getDemoBotGlobalRatelimit(): Ratelimit | null {
+  const redis = getRedis();
+  if (!redis) return null;
+  if (!demoBotGlobalRatelimit) {
+    demoBotGlobalRatelimit = new Ratelimit({
+      redis,
+      limiter: Ratelimit.slidingWindow(60, "60 s"),
+      prefix: "faztino:rl:demobot",
+    });
+  }
+  return demoBotGlobalRatelimit;
+}
+
 /** POST /api/bots/[id]/train — crawl + embeddings (per bot). */
 let trainRatelimit: Ratelimit | null = null;
 function getTrainRatelimit(): Ratelimit | null {
@@ -324,4 +339,8 @@ export async function rateLimitCallbackBot(botId: string) {
 /** Global per-bot chat cap (across all IPs) — burst protection for OpenAI cost. */
 export async function rateLimitChatBotGlobal(botId: string) {
   return limitOrMemory(getChatBotGlobalRatelimit(), `b:${botId}`, 600, 60_000);
+}
+
+export async function rateLimitDemoBotGlobal(botId: string) {
+  return limitOrMemory(getDemoBotGlobalRatelimit(), `b:${botId}`, 60, 60_000);
 }

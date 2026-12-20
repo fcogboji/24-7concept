@@ -30,7 +30,10 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) return NextResponse.json({ error: "Invalid payload" }, { status: 400 });
 
   try {
-    assertUrlSafeForServerFetch(parsed.data.url, { allowLocalhost: isLocalTrainingUrlAllowed() });
+    if (new URL(parsed.data.url).protocol !== "https:") {
+      return NextResponse.json({ error: "Webhook URLs must use HTTPS" }, { status: 400 });
+    }
+    await assertUrlSafeForServerFetch(parsed.data.url, { allowLocalhost: isLocalTrainingUrlAllowed() });
   } catch (e) {
     return NextResponse.json({ error: e instanceof Error ? e.message : "Invalid URL" }, { status: 400 });
   }

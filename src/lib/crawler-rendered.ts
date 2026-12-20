@@ -48,7 +48,7 @@ export async function crawlWebsiteRendered(
 ): Promise<CrawlWebsiteResult> {
   let base: URL;
   try {
-    assertUrlSafeForServerFetch(startUrl, {
+    await assertUrlSafeForServerFetch(startUrl, {
       allowLocalhost: isLocalTrainingUrlAllowed(),
     });
     base = new URL(startUrl);
@@ -91,12 +91,12 @@ export async function crawlWebsiteRendered(
      * Without this, a public start URL can redirect into AWS metadata or LAN services.
      */
     const allowLocalhost = isLocalTrainingUrlAllowed();
-    await context.route("**/*", (route) => {
+    await context.route("**/*", async (route) => {
       try {
-        assertUrlSafeForServerFetch(route.request().url(), { allowLocalhost });
-        return route.continue();
+        await assertUrlSafeForServerFetch(route.request().url(), { allowLocalhost });
+        await route.continue();
       } catch {
-        return route.abort();
+        await route.abort();
       }
     });
 

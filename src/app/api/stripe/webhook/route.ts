@@ -62,15 +62,11 @@ export async function POST(req: Request) {
       const userId = s.metadata?.userId;
       if (userId && s.subscription) {
         const subId = typeof s.subscription === "string" ? s.subscription : s.subscription?.id;
-        let initialStatus: Stripe.Subscription.Status = "active";
-        if (subId) {
-          try {
-            const sub = await stripe.subscriptions.retrieve(subId);
-            initialStatus = sub.status;
-          } catch {
-            // fall back to "active"
-          }
-        }
+        if (!subId) throw new Error("Checkout session has no subscription id");
+        // Do not grant access on an assumed status. Returning 500 below removes
+        // the event marker so Stripe can retry if its API is temporarily unavailable.
+        const subscription = await stripe.subscriptions.retrieve(subId);
+        const initialStatus = subscription.status;
         await prisma.user.update({
           where: { id: userId },
           data: {

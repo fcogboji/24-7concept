@@ -80,7 +80,7 @@ export async function POST(req: Request) {
 
   if (url) {
     try {
-      assertUrlSafeForServerFetch(url, { allowLocalhost: isLocalTrainingUrlAllowed() });
+      await assertUrlSafeForServerFetch(url, { allowLocalhost: isLocalTrainingUrlAllowed() });
     } catch (e) {
       const msg = e instanceof Error ? e.message : "Invalid URL";
       return NextResponse.json({ error: msg }, { status: 400 });

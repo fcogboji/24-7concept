@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getChatModel, getOpenAI } from "@/lib/openai";
 import { getRelevantChunksScored } from "@/lib/retrieve";
-import { rateLimitChat, rateLimitChatBotGlobal } from "@/lib/rate-limit";
+import { rateLimitChat, rateLimitChatBotGlobal, rateLimitDemoBotGlobal } from "@/lib/rate-limit";
 import { canUserSendMessage } from "@/lib/plan";
 import { getWidgetCorsHeaders } from "@/lib/widget-cors";
 import { bookingTools, handleBookingTool, type BookingToolResult } from "@/lib/booking-tools";
@@ -93,7 +93,9 @@ export async function POST(req: NextRequest) {
     }
     // Global cap per bot (across all IPs) so a distributed botnet cannot
     // drain the workspace's monthly OpenAI quota in a single burst.
-    const botLimit = await rateLimitChatBotGlobal(botId);
+    const botLimit = bot.isDemo
+      ? await rateLimitDemoBotGlobal(botId)
+      : await rateLimitChatBotGlobal(botId);
     if (!botLimit.ok) {
       return NextResponse.json(
         { error: "This assistant is receiving too many requests right now. Try again shortly." },

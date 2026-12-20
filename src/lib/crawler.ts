@@ -10,7 +10,7 @@ const MAX_REDIRECTS = 5;
 async function safeFetch(initialUrl: string, init: RequestInit, allowLocalhost: boolean): Promise<Response> {
   let url = initialUrl;
   for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
-    assertUrlSafeForServerFetch(url, { allowLocalhost });
+    await assertUrlSafeForServerFetch(url, { allowLocalhost });
     const res = await fetch(url, { ...init, redirect: "manual" });
     if (res.status >= 300 && res.status < 400) {
       const loc = res.headers.get("location");
@@ -177,7 +177,7 @@ export async function crawlWebsite(startUrl: string, pageLimit = 8): Promise<Cra
   const allowLocalhost = isLocalTrainingUrlAllowed();
   let base: URL;
   try {
-    assertUrlSafeForServerFetch(startUrl, { allowLocalhost });
+    await assertUrlSafeForServerFetch(startUrl, { allowLocalhost });
     base = new URL(startUrl);
   } catch (e) {
     throw e instanceof Error ? e : new Error("Invalid URL");

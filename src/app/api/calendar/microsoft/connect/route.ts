@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getOrCreateAppUser } from "@/lib/clerk-app-user";
 import { getMicrosoftAuthUrl } from "@/lib/microsoft-calendar";
+import { calendarOAuthStateCookieName, createCalendarOAuthState } from "@/lib/calendar-oauth-state";
 
 /**
  * Initiate Microsoft Calendar OAuth flow
@@ -12,8 +13,16 @@ export async function GET() {
   }
 
   try {
-    const authUrl = getMicrosoftAuthUrl(appUser.id);
-    return NextResponse.redirect(authUrl);
+    const state = createCalendarOAuthState(appUser.id, "microsoft");
+    const response = NextResponse.redirect(getMicrosoftAuthUrl(state));
+    response.cookies.set(calendarOAuthStateCookieName("microsoft"), state, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/api/calendar/microsoft/callback",
+      maxAge: 10 * 60,
+    });
+    return response;
   } catch (error) {
     console.error("Error initiating Microsoft OAuth:", error);
     return NextResponse.json(

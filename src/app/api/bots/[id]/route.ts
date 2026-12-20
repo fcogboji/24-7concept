@@ -55,7 +55,7 @@ export async function PATCH(req: Request, context: RouteContext) {
         : parsed.data.websiteUrl;
     if (data.websiteUrl) {
       try {
-        assertUrlSafeForServerFetch(data.websiteUrl, {
+        await assertUrlSafeForServerFetch(data.websiteUrl, {
           allowLocalhost: isLocalTrainingUrlAllowed(),
         });
       } catch (e) {

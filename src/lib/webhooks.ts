@@ -2,6 +2,7 @@ import { createHmac, randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getLogger } from "@/lib/logger";
 import { decryptSecret, encryptSecret } from "@/lib/secret-cipher";
+import { assertUrlSafeForServerFetch, isLocalTrainingUrlAllowed } from "@/lib/url-safety";
 
 const log = getLogger("webhooks");
 
@@ -41,7 +42,7 @@ export async function fireWebhooks(userId: string, event: WebhookEvent, data: Re
     await Promise.allSettled(
       hooks
         .filter((h) => h.events.split(",").map((s) => s.trim()).includes(event) || h.events.trim() === "*")
-        .map((h) => {
+        .map(async (h) => {
           let signingSecret: string;
           try {
             signingSecret = decryptSecret(h.secret);
@@ -49,19 +50,25 @@ export async function fireWebhooks(userId: string, event: WebhookEvent, data: Re
             log.error("decrypt webhook secret failed", e, { hookId: h.id });
             return;
           }
-          return fetch(h.url, {
-            method: "POST",
-            headers: {
-              "content-type": "application/json",
-              "x-faztino-event": event,
-              "x-faztino-signature": sign(signingSecret, body),
-            },
-            body,
-            signal: AbortSignal.timeout(8000),
-            redirect: "manual",
-          }).catch((e) => {
+          try {
+            if (new URL(h.url).protocol !== "https:") {
+              throw new Error("Webhook URLs must use HTTPS");
+            }
+            await assertUrlSafeForServerFetch(h.url, { allowLocalhost: isLocalTrainingUrlAllowed() });
+            await fetch(h.url, {
+              method: "POST",
+              headers: {
+                "content-type": "application/json",
+                "x-faztino-event": event,
+                "x-faztino-signature": sign(signingSecret, body),
+              },
+              body,
+              signal: AbortSignal.timeout(8000),
+              redirect: "manual",
+            });
+          } catch (e) {
             log.error("delivery failed", e, { url: h.url, hookId: h.id });
-          });
+          }
         })
     );
   } catch (e) {

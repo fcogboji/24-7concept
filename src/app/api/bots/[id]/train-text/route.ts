@@ -5,6 +5,7 @@ import { chunkText } from "@/lib/chunk";
 import { createEmbedding } from "@/lib/embeddings";
 import { logAudit } from "@/lib/audit";
 import { rateLimitTrain } from "@/lib/rate-limit";
+import { canUserTrain } from "@/lib/plan";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -29,6 +30,14 @@ export async function POST(req: Request, context: RouteContext) {
 
   if (!bot) {
     return NextResponse.json({ error: "Not found" }, { status: 404 });
+  }
+
+  const planAllows = await canUserTrain(appUser.id);
+  if (!planAllows) {
+    return NextResponse.json(
+      { error: "Subscribe to Starter or Pro to train assistants. 14-day free trial — cancel anytime." },
+      { status: 402 },
+    );
   }
 
   const trainLimit = await rateLimitTrain(botId);
