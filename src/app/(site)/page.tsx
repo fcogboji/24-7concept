@@ -13,8 +13,8 @@ import { MarketingHeader } from "@/components/marketing-header";
 import { DemoOpenButton } from "@/components/demo-open-button";
 import { HeroMockup } from "@/components/landing/hero-mockup";
 import { CapabilitiesSection } from "@/components/landing/capabilities-section";
-import { DemoVideoSection } from "@/components/landing/demo-video-section";
-import { getDemoVideo } from "@/lib/site-settings";
+import { RequestDemoSection } from "@/components/landing/demo-video-section";
+import { getPromoBannerText } from "@/lib/site-settings";
 
 /* ---------------------------------- icons --------------------------------- */
 
@@ -248,11 +248,11 @@ export default async function HomePage() {
   const h = await headers();
   const country = h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry") ?? h.get("x-country") ?? null;
   const currency = isPaystackEnabled() ? currencyForCountry(country) : "USD";
-  const { video: demoVideo, label: demoVideoLabel } = await getDemoVideo();
+  const promoBannerText = await getPromoBannerText();
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-white text-gray-900">
-      <MarketingHeader />
+      <MarketingHeader promoText={promoBannerText} />
 
       <main>
         {/* ---------------------------------- hero --------------------------------- */}
@@ -265,9 +265,9 @@ export default async function HomePage() {
                   className="font-[family-name:var(--font-fraunces)] text-[2.6rem] font-bold leading-[1.06] tracking-tight sm:text-5xl lg:text-[3.5rem]"
                   style={{ color: LAND.ink }}
                 >
-                  Convert Website Visitors Into{" "}
+                  Your AI Receptionist,{" "}
                   <span className="relative inline-block" style={{ color: LAND.green }}>
-                    Leads &amp; Bookings
+                    Ready Around the Clock
                     <svg
                       className="absolute -bottom-2 left-0 h-3 w-full"
                       viewBox="0 0 300 12"
@@ -290,8 +290,9 @@ export default async function HomePage() {
                   className="mx-auto mt-7 max-w-xl text-lg leading-relaxed lg:mx-0"
                   style={{ color: LAND.body }}
                 >
-                  Faztino is your trained AI assistant that answers questions, captures leads, and books appointments
-                  while you focus on running your business.
+                  Faztino answers website chats and phone calls, responds to common questions, captures lead details,
+                  and can book appointments when booking is enabled. It keeps helping customers while you focus on
+                  running your business.
                 </p>
 
                 <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
@@ -318,7 +319,7 @@ export default async function HomePage() {
                       </svg>
                     }
                   >
-                    View live demo
+                    Try AI live
                   </DemoOpenButton>
                 </div>
 
@@ -370,8 +371,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ------------------------------- demo video ------------------------------- */}
-        {demoVideo && <DemoVideoSection video={demoVideo} label={demoVideoLabel} />}
+        {/* ---------------------------- request a demo ----------------------------- */}
+        <RequestDemoSection />
 
         {/* ------------------------------- feature band ----------------------------- */}
         <section className="bg-white py-14 sm:py-16">

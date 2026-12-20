@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { getDemoVideo } from "@/lib/site-settings";
+import { getDemoVideo, getPromoBannerText } from "@/lib/site-settings";
 import { DemoVideoForm } from "./demo-video-form";
+import { PromoBannerForm } from "./promo-banner-form";
 
 export default async function AdminLandingPage() {
-  const { video, label } = await getDemoVideo();
+  const [{ video, label }, promoBannerText] = await Promise.all([getDemoVideo(), getPromoBannerText()]);
 
   return (
     <div>
@@ -11,7 +12,7 @@ export default async function AdminLandingPage() {
         Landing page
       </h1>
       <p className="mt-1 text-sm text-stone-600">
-        Set the demo video shown under the hero on{" "}
+        Manage the public landing page content, including the promo line above the navigation and the demo video shown under the hero on{" "}
         <Link href="/" className="font-medium text-teal-800 underline" target="_blank" rel="noreferrer">
           the public site
         </Link>
@@ -19,6 +20,7 @@ export default async function AdminLandingPage() {
       </p>
 
       <DemoVideoForm initialUrl={video?.url ?? ""} initialLabel={label ?? ""} />
+      <PromoBannerForm initialText={promoBannerText} />
 
       <div className="mt-6 rounded-2xl border border-stone-200 bg-white p-5 shadow-sm">
         <h2 className="text-sm font-semibold text-stone-900">Preview</h2>

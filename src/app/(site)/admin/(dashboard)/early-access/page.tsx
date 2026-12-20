@@ -29,7 +29,7 @@ export default async function AdminEarlyAccessPage({
         Early-access demand
       </h1>
       <p className="mt-1 text-sm text-stone-600">
-        Interest collected from the public Phone and WhatsApp validation form.
+        Requests and interest collected from the public landing page.
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-3">
@@ -61,7 +61,7 @@ export default async function AdminEarlyAccessPage({
             {interests.map((interest) => (
               <tr key={interest.id} className="hover:bg-stone-50">
                 <td className="break-all px-4 py-3 font-medium">{interest.email}</td>
-                <td className="px-4 py-3 capitalize">{interest.feature}</td>
+              <td className="px-4 py-3">{interest.feature === "demo" ? "Demo request" : interest.feature}</td>
                 <td className="px-4 py-3 capitalize text-stone-600">{interest.source}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-stone-600">
                   {interest.createdAt.toLocaleString()}

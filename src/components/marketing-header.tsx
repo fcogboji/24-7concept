@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { BrandLogo, BTN_FOREST } from "@/components/brand-logo";
 import { useClerkAdminNav } from "@/hooks/use-clerk-admin-nav";
+import { LAND } from "@/lib/brand";
 
 const links = [
   { href: "#features", label: "Features" },
@@ -13,7 +14,7 @@ const links = [
   { href: "#pricing", label: "Pricing" },
 ] as const;
 
-export function MarketingHeader() {
+export function MarketingHeader({ promoText }: { promoText: string }) {
   const [open, setOpen] = useState(false);
   const { isSignedIn } = useAuth();
   const { signOut } = useClerk();
@@ -30,6 +31,11 @@ export function MarketingHeader() {
 
   return (
     <>
+      {promoText ? (
+        <div className="px-4 py-2 text-center text-xs font-semibold tracking-wide text-white sm:text-sm" style={{ backgroundColor: LAND.green }}>
+          {promoText}
+        </div>
+      ) : null}
       <header className="sticky top-0 z-50 border-b border-gray-200/90 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex min-h-[4.25rem] max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:min-h-[4.5rem] sm:px-6">
           <Link

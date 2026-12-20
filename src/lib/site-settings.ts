@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 export const SITE_SETTING_KEYS = {
   demoVideoUrl: "landing.demoVideoUrl",
   demoVideoLabel: "landing.demoVideoLabel",
+  promoBannerText: "landing.promoBannerText",
 } as const;
 
 export type DemoVideo = {
@@ -122,4 +123,9 @@ export async function getDemoVideo(): Promise<{ video: DemoVideo | null; label: 
     video: url ? parseVideoUrl(url) : null,
     label: label?.trim() || null,
   };
+}
+
+export async function getPromoBannerText(): Promise<string> {
+  return (await getSiteSetting(SITE_SETTING_KEYS.promoBannerText))?.trim() ??
+    "40% off for first 2 months";
 }

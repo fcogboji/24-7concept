@@ -61,8 +61,8 @@ export function PricingSection({ currency }: { currency: Currency }) {
                 key={plan.name}
                 className={
                   plan.highlight
-                    ? "relative flex flex-col overflow-hidden rounded-xl border bg-white p-8 shadow-[0_12px_40px_-20px_rgba(255,149,0,0.35)]"
-                    : "flex flex-col rounded-xl border border-gray-100 bg-white p-8 shadow-sm"
+                    ? "relative flex flex-col overflow-hidden rounded-xl border bg-white p-5 shadow-[0_12px_40px_-20px_rgba(255,149,0,0.35)] sm:p-8"
+                    : "flex flex-col rounded-xl border border-gray-100 bg-white p-5 shadow-sm sm:p-8"
                 }
                 style={plan.highlight ? { borderColor: `${LAND.green}55` } : undefined}
               >

@@ -9,7 +9,7 @@ const log = getLogger("early-access");
 const bodySchema = z.object({
   email: z.string().trim().email().max(320),
   features: z
-    .array(z.enum(["phone", "whatsapp"]))
+    .array(z.enum(["phone", "whatsapp", "demo"]))
     .min(1)
     .max(2)
     .transform((values) => [...new Set(values)]),

@@ -1,92 +1,104 @@
 "use client";
 
-import { useState } from "react";
+import { FormEvent, useState } from "react";
+import Image from "next/image";
+import { BTN_FOREST } from "@/components/brand-logo";
 import { LAND } from "@/lib/brand";
-import type { DemoVideo } from "@/lib/site-settings";
 
-const AVATARS = [
-  { initials: "DC", color: "#0F766E" },
-  { initials: "SB", color: "#7C3AED" },
-  { initials: "RE", color: "#B45309" },
-  { initials: "HS", color: "#1D4ED8" },
-  { initials: "FS", color: "#BE185D" },
+const MOSAIC_TILES = [
+  { className: "left-[4%] top-[8%] h-16 w-16 rounded-full sm:left-[9%] sm:top-[12%] sm:h-20 sm:w-20", color: LAND.greenSoft },
+  { className: "left-[26%] top-[3%] h-20 w-20 rounded-2xl sm:left-[29%] sm:top-[4%] sm:h-24 sm:w-24", image: "/robot-typing-laptop.png", delay: "-1s" },
+  { className: "right-[27%] top-[5%] h-16 w-16 rounded-full sm:right-[27%] sm:top-[9%] sm:h-20 sm:w-20", color: "#F2EAF0" },
+  { className: "right-[5%] top-[12%] h-20 w-20 rounded-2xl sm:right-[8%] sm:top-[10%] sm:h-24 sm:w-24", image: "/robot-chat-replies.png", delay: "-2s" },
+  { className: "left-[8%] top-[43%] h-16 w-16 rounded-2xl sm:left-[3%] sm:top-[42%] sm:h-24 sm:w-24", image: "/robot-support-call.png", delay: "-3s" },
+  { className: "right-[6%] top-[48%] h-16 w-16 rounded-full sm:right-[5%] sm:top-[44%] sm:h-20 sm:w-20", color: "#E6F4F4" },
+  { className: "bottom-[8%] left-[24%] h-14 w-14 rounded-full sm:bottom-[8%] sm:left-[22%] sm:h-20 sm:w-20", color: "#F6E9D4" },
+  { className: "bottom-[5%] right-[23%] h-16 w-16 rounded-2xl sm:bottom-[6%] sm:right-[24%] sm:h-20 sm:w-20", image: "/robot-typing-laptop.png", delay: "-1.5s" },
 ] as const;
 
-const FEATURED_ON = ["WordPress", "Shopify", "Wix", "Squarespace", "Webflow"] as const;
+export function RequestDemoSection() {
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [message, setMessage] = useState("");
 
-export function DemoVideoSection({ video, label }: { video: DemoVideo; label: string | null }) {
-  const [playing, setPlaying] = useState(false);
-  const showPoster = Boolean(video.thumbnailUrl) && !playing;
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStatus("saving");
+    setMessage("");
+
+    try {
+      const response = await fetch("/api/early-access", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, features: ["demo"], companyWebsite: "" }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Could not send your request.");
+
+      setStatus("saved");
+      setMessage("Thanks. Your request is in, and we’ll follow up about a walkthrough.");
+      setEmail("");
+    } catch (error) {
+      setStatus("error");
+      setMessage(error instanceof Error ? error.message : "Could not send your request.");
+    }
+  }
 
   return (
-    <section id="demo-video" className="bg-white pb-16 pt-4 sm:pb-20">
-      <div className="mx-auto max-w-4xl px-4 sm:px-6">
-        <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-          <span className="flex -space-x-2" aria-hidden>
-            {AVATARS.map((avatar) => (
-              <span
-                key={avatar.initials}
-                className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-white text-xs font-bold text-white sm:text-[10px]"
-                style={{ backgroundColor: avatar.color }}
-              >
-                {avatar.initials}
-              </span>
-            ))}
-          </span>
-          <p className="text-sm font-medium" style={{ color: LAND.body }}>
-            Built for local businesses that reply faster
-          </p>
-        </div>
-
-        <div className="relative mt-6 overflow-hidden rounded-2xl border border-gray-100 bg-gray-900 shadow-[0_30px_70px_-35px_rgba(18,51,42,0.5)]">
-          <div className="relative aspect-video">
-            {showPoster ? (
-              <button
-                type="button"
-                onClick={() => setPlaying(true)}
-                className="group absolute inset-0 h-full w-full cursor-pointer"
-                aria-label="Play product demo video"
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element -- remote poster from the video host, no loader needed */}
-                <img
-                  src={video.thumbnailUrl ?? ""}
-                  alt=""
-                  className="h-full w-full object-cover"
-                  loading="lazy"
-                />
-                <span className="absolute inset-0 bg-black/25 transition group-hover:bg-black/15" />
-                <span className="absolute left-1/2 top-1/2 flex h-16 w-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 shadow-lg transition group-hover:scale-105">
-                  <svg width="24" height="24" viewBox="0 0 24 24" className="land-accent-fill" aria-hidden>
-                    <path d="M8 5.5l11 6.5-11 6.5z" />
-                  </svg>
-                </span>
-              </button>
-            ) : (
-              <iframe
-                src={video.embedUrl}
-                title="Faztino product demo"
-                className="absolute inset-0 h-full w-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture"
-                allowFullScreen
-                loading="lazy"
-              />
-            )}
-          </div>
-
-          <span className="pointer-events-none absolute right-4 top-4 rounded-full bg-white/95 px-3 py-1 text-sm font-semibold shadow-sm sm:text-xs" style={{ color: LAND.ink }}>
-            {label || "Faztino product demo"}
-          </span>
-        </div>
-
-        <p className="mt-10 text-center text-sm font-semibold uppercase tracking-[0.2em] text-gray-400 sm:text-xs">
-          Works on
-        </p>
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-x-8 gap-y-3">
-          {FEATURED_ON.map((platform) => (
-            <span key={platform} className="text-sm font-semibold text-gray-400">
-              {platform}
-            </span>
+    <section id="demo-request" className="overflow-hidden bg-white py-12 sm:py-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="relative mx-auto h-[450px] max-w-5xl sm:h-[520px]">
+          {MOSAIC_TILES.map((tile, index) => (
+            <div
+              key={index}
+              className={`landing-mosaic-float absolute overflow-hidden shadow-sm ${tile.className}`}
+              style={{
+                animationDelay: "delay" in tile ? tile.delay : `${index * -0.6}s`,
+                ...( "color" in tile ? { backgroundColor: tile.color } : {}),
+              }}
+              aria-hidden="true"
+            >
+              {"image" in tile ? (
+                <Image src={tile.image} alt="" fill sizes="(max-width: 640px) 80px, 96px" className="object-cover" />
+              ) : null}
+            </div>
           ))}
+
+          <div className="absolute inset-x-2 top-1/2 z-10 mx-auto w-auto max-w-2xl -translate-y-1/2 rounded-3xl bg-white/95 px-4 py-6 text-center shadow-[0_20px_60px_-30px_rgba(16,31,70,0.35)] backdrop-blur sm:inset-x-0 sm:w-full sm:px-10 sm:py-9">
+            <p className="text-xs font-semibold uppercase tracking-[0.18em]" style={{ color: LAND.green }}>
+              Personal product walkthrough
+            </p>
+            <h2 className="mt-3 font-[family-name:var(--font-fraunces)] text-2xl font-bold tracking-tight sm:text-4xl" style={{ color: LAND.ink }}>
+              Join over 2000 users
+            </h2>
+            <p className="mt-4 text-base leading-relaxed" style={{ color: LAND.body }}>
+              See how Faztino answers website visitors, captures leads, and helps customers book appointments.
+            </p>
+
+            <form onSubmit={submit} className="mx-auto mt-7 flex max-w-xl flex-col gap-3 sm:flex-row">
+              <label className="sr-only" htmlFor="demo-request-email">Work email</label>
+              <input
+                id="demo-request-email"
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                placeholder="Your work email"
+                className="land-field min-h-12 flex-1 rounded-full px-5 text-sm text-gray-900 placeholder:text-gray-400"
+              />
+              <button
+                type="submit"
+                disabled={status === "saving" || status === "saved"}
+                className={`min-h-12 w-full rounded-full px-6 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto ${BTN_FOREST}`}
+              >
+                {status === "saving" ? "Sending…" : status === "saved" ? "Requested" : "Request a demo"}
+              </button>
+            </form>
+            <p className={`mt-3 min-h-5 text-sm ${status === "error" ? "text-red-700" : ""}`} style={status === "error" ? undefined : { color: LAND.body }} role="status">
+              {message || "We’ll use your email to respond to this demo request."}
+            </p>
+          </div>
         </div>
       </div>
     </section>

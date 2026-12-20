@@ -184,4 +184,19 @@ body {
   text-decoration-line: underline;
 }
 
+@keyframes landing-mosaic-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(2deg); }
+}
+
+.landing-mosaic-float {
+  animation: landing-mosaic-float 5s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-mosaic-float {
+    animation: none;
+  }
+}
+
 
