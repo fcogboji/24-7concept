@@ -5,9 +5,8 @@ import { prisma } from "@/lib/prisma";
  * trial and past_due grace periods. There is no free tier — anyone without
  * an active sub has no access to gated features.
  *
- * `past_due` preserves entitlement during Stripe/Paystack dunning. Final
- * downgrade happens on customer.subscription.deleted (Stripe) or
- * subscription.disable (Paystack).
+ * `past_due` preserves entitlement during Stripe dunning. Final downgrade
+ * happens on customer.subscription.deleted.
  *
  * Null/empty subscriptionStatus is treated as inactive — every paying user
  * row must have a status written by the webhook. Legacy rows should be
@@ -43,6 +42,12 @@ export const PLAN_ALLOWANCES = {
   },
 } as const;
 
+/** A 14-day trial is separately capped so a trial spanning month-end cannot use two monthly allowances. */
+export const TRIAL_ALLOWANCES = {
+  chatMessages: 100,
+  phoneMinutes: 10,
+} as const;
+
 export function allowancesForPlan(plan: string) {
   if (plan === "starter" || plan === "pro") return PLAN_ALLOWANCES[plan];
   return { chatMessages: 0, phoneMinutes: 0, concurrentCalls: 0, bots: 0 };
@@ -58,6 +63,10 @@ export function monthlyMessageLimitForPlan(plan: string): number {
 
 export function monthlyPhoneMinutesForPlan(plan: string): number {
   return allowancesForPlan(plan).phoneMinutes;
+}
+
+export function phoneNumbersIncludedForPlan(plan: string): number {
+  return plan === "starter" || plan === "pro" ? 1 : 0;
 }
 
 export function concurrentCallLimitForPlan(plan: string): number {
@@ -79,12 +88,13 @@ export async function canUserSendMessage(userId: string): Promise<SendMessageDec
   if (!subscriptionIsActive(user.plan, user.subscriptionStatus)) {
     return { ok: false, reason: "inactive" };
   }
-  const limit = monthlyMessageLimitForPlan(user.plan);
+  const isTrial = user.subscriptionStatus === "trialing";
+  const limit = isTrial ? TRIAL_ALLOWANCES.chatMessages : monthlyMessageLimitForPlan(user.plan);
   if (limit > 0) {
     const used = await prisma.message.count({
       where: {
         role: "user",
-        createdAt: { gte: startOfUtcMonth() },
+        createdAt: { gte: isTrial ? user.trialStartedAt ?? startOfUtcMonth() : startOfUtcMonth() },
         bot: { userId },
       },
     });

@@ -21,8 +21,7 @@ export function getStripeStarterPriceId(): string | undefined {
     trimmed("STRIPE_PRICE_STARTER") ??
     trimmed("STRIPE_PRICE_STARTER_MONTHLY") ??
     trimmed("STRIPE_STARTER_PRICE_ID") ??
-    trimmed("NEXT_PUBLIC_STRIPE_PRICE_STARTER") ??
-    trimmed("STRIPE_PRICE_STARTER_YEARLY")
+    trimmed("NEXT_PUBLIC_STRIPE_PRICE_STARTER")
   );
 }
 
@@ -36,8 +35,7 @@ export function getStripeProPriceId(): string | undefined {
     trimmed("STRIPE_PRICE_PRO_MONTHLY") ??
     trimmed("STRIPE_PRO_PRICE_ID") ??
     trimmed("STRIPE_PRICE_ID") ??
-    trimmed("NEXT_PUBLIC_STRIPE_PRICE_PRO") ??
-    trimmed("STRIPE_PRICE_PRO_YEARLY")
+    trimmed("NEXT_PUBLIC_STRIPE_PRICE_PRO")
   );
 }
 

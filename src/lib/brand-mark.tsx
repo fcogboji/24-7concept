@@ -23,6 +23,8 @@ export function renderBrandMark(size: number): ImageResponse {
           background: "#ffffff",
         }}
       >
+        {/* next/og renders this element with Satori; next/image is not supported here. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={brandMarkDataUri()}
           width={size - inset * 2}

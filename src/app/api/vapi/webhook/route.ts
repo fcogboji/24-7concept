@@ -29,14 +29,6 @@ async function resolveBotId(message: Json, call: Json): Promise<string | null> {
   const fromMeta = pickString(meta.botId);
   if (fromMeta) return fromMeta;
 
-  const toNumber =
-    pickString(
-      asRecord(call.phoneNumber).number,
-      call.phoneNumber as string,
-      asRecord(message.phoneNumber).number,
-      message.phoneNumber as string,
-    );
-
   // Prefer DialedNumber / phoneNumberId mapping via PhoneConfig
   const e164Candidates = [
     pickString(asRecord(call.phoneNumber).number),
@@ -213,6 +205,12 @@ async function handleEndOfCall(message: Json, call: Json): Promise<NextResponse>
         ? Math.round(call.duration)
         : null;
   const summary = pickString(message.summary as string, asRecord(message.analysis).summary);
+  const providerCost = typeof message.cost === "number"
+    ? message.cost
+    : typeof call.cost === "number"
+      ? call.cost
+      : null;
+  const providerCosts = message.costs ?? call.costs;
   const recordingUrl = pickString(message.recordingUrl as string, asRecord(message.artifact).recordingUrl);
   const transcript =
     message.transcript ??
@@ -237,6 +235,8 @@ async function handleEndOfCall(message: Json, call: Json): Promise<NextResponse>
       status,
       endedAt: new Date(),
       durationSec,
+      providerCostUsd: providerCost,
+      providerCosts: providerCosts && typeof providerCosts === "object" ? providerCosts as object : undefined,
       summary,
       recordingUrl,
       transcript: transcript as object | undefined,
@@ -245,6 +245,8 @@ async function handleEndOfCall(message: Json, call: Json): Promise<NextResponse>
       status,
       endedAt: new Date(),
       durationSec: durationSec ?? undefined,
+      providerCostUsd: providerCost ?? undefined,
+      providerCosts: providerCosts && typeof providerCosts === "object" ? providerCosts as object : undefined,
       summary: summary ?? undefined,
       recordingUrl: recordingUrl ?? undefined,
       transcript: transcript ? (transcript as object) : undefined,

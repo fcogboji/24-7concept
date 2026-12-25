@@ -74,6 +74,9 @@ export async function POST(req: Request) {
             stripeCustomerId: typeof s.customer === "string" ? s.customer : s.customer?.id,
             stripeSubscriptionId: subId,
             subscriptionStatus: initialStatus,
+            ...(initialStatus === "trialing"
+              ? { trialStartedAt: new Date(subscription.trial_start ? subscription.trial_start * 1000 : Date.now()) }
+              : {}),
           },
         });
       }
@@ -111,6 +114,9 @@ export async function POST(req: Request) {
           data: {
             stripeCustomerId: customerId,
             subscriptionStatus: status,
+            ...(status === "trialing" && !user.trialStartedAt
+              ? { trialStartedAt: new Date(sub.trial_start ? sub.trial_start * 1000 : Date.now()) }
+              : {}),
             ...(access ? { plan: planFromSub } : {}),
           },
         });

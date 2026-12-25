@@ -46,7 +46,7 @@ export default async function DashboardLayout({
 
   if (!active) {
     // Hard paywall: no dashboard rendering until the user is on Starter/Pro and
-    // status is active|trialing|past_due. Webhooks (Stripe/Paystack) flip the
+    // status is active|trialing|past_due. Stripe webhooks flip the
     // status; the SyncPlanButton on the wall is a manual fallback for delays.
     // Users mid-checkout-redirect briefly see this wall before the webhook
     // fires — that's intentional and far less risky than letting non-payers in.

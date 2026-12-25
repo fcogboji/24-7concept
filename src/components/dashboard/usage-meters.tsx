@@ -44,7 +44,9 @@ export async function UsageMeters({ userId }: { userId: string }) {
     <section className="mb-10 rounded-xl border border-gray-100 bg-white p-5 shadow-sm">
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-gray-900">This month&apos;s AI usage</h2>
+          <h2 className="text-lg font-semibold text-gray-900">
+            {usage.trial ? "Trial usage" : "This month&apos;s AI usage"}
+          </h2>
           <p className="mt-1 text-sm text-gray-600">
             Chat is included generously. Phone minutes are metered so a busy line cannot run up an unexpected bill.
           </p>
@@ -68,6 +70,14 @@ export async function UsageMeters({ userId }: { userId: string }) {
         Concurrent calls: {usage.concurrent} / {usage.concurrentLimit}. Extra minutes: email hello@faztino.com — we
         quote high-volume phone usage so it stays profitable for both of us.
       </p>
+      <div className="mt-4 rounded-lg bg-gray-50 p-3 text-xs text-gray-600">
+        <p className="font-semibold text-gray-800">Estimated provider spend this month</p>
+        <p className="mt-1">
+          OpenAI ${usage.openAiCostUsd.toFixed(4)} · Vapi ${usage.vapiCostUsd.toFixed(4)} · phone numbers ~${usage.phoneNumberCostUsd.toFixed(2)}
+          <span className="font-medium"> · total ~${usage.estimatedProviderSpendUsd.toFixed(2)} USD</span>
+        </p>
+        <p className="mt-1">Phone line count: {usage.phoneNumbersUsed} assigned · {usage.phoneNumbersIncluded} included · {usage.phoneNumbersExtra} extra slots. Unknown model prices and shared hosting, email, payment fees, and taxes are excluded.</p>
+      </div>
     </section>
   );
 }

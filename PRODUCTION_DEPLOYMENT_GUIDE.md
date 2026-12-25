@@ -58,7 +58,6 @@ CLERK_SECRET_KEY="sk_live_..."
 
 # Stripe (LIVE keys)
 STRIPE_SECRET_KEY="sk_live_..."
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_live_..."
 STRIPE_WEBHOOK_SECRET="whsec_..."
 STRIPE_PRICE_STARTER="price_..."
 STRIPE_PRICE_PRO="price_..."
@@ -142,21 +141,17 @@ Neon's connection pooler is already used via `DATABASE_URL`. No additional confi
 #### Production Setup:
 1. **Get Live API Keys**
    - Dashboard: https://dashboard.stripe.com/apikeys
-   - Copy "Secret key" and "Publishable key" (starts with `sk_live_` and `pk_live_`)
+   - Copy the live secret key (`sk_live_...`). Hosted Checkout does not use a publishable key.
 
 2. **Create Products & Prices**
    ```bash
    # Starter Plan
    - Product: "Starter Plan"
-   - Prices:
-     - Monthly: price_xxx (set STRIPE_PRICE_STARTER)
-     - Yearly: price_yyy (set STRIPE_PRICE_STARTER_YEARLY)
+   - Monthly recurring price: set its ID as `STRIPE_PRICE_STARTER`.
 
    # Pro Plan
    - Product: "Pro Plan"
-   - Prices:
-     - Monthly: price_zzz (set STRIPE_PRICE_PRO_MONTHLY)
-     - Yearly: price_aaa (set STRIPE_PRICE_PRO_YEARLY)
+   - Monthly recurring price: set its ID as `STRIPE_PRICE_PRO`.
    ```
 
 3. **Configure Webhooks**

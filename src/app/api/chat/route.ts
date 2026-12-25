@@ -4,6 +4,7 @@ import { getChatModel, getOpenAI } from "@/lib/openai";
 import { getRelevantChunksScored } from "@/lib/retrieve";
 import { rateLimitChat, rateLimitChatBotGlobal, rateLimitDemoBotGlobal } from "@/lib/rate-limit";
 import { canUserSendMessage } from "@/lib/plan";
+import { recordOpenAIUsage } from "@/lib/provider-cost";
 import { getWidgetCorsHeaders } from "@/lib/widget-cors";
 import { bookingTools, handleBookingTool, type BookingToolResult } from "@/lib/booking-tools";
 import { encodeBookingFormForStream, type BookingFormRequest } from "@/lib/chat-form";
@@ -143,7 +144,7 @@ export async function POST(req: NextRequest) {
       .map((m) => m.content);
     const retrievalQuery = [...recentUserTurns, message].join("\n");
 
-    const scoredChunks = await getRelevantChunksScored(botId, retrievalQuery);
+    const scoredChunks = await getRelevantChunksScored(botId, retrievalQuery, 8, bot.userId);
     const topScore = scoredChunks[0]?.score ?? 0;
     const ragContext = scoredChunks.length
       ? scoredChunks.map((c, i) => `[${i + 1}] ${c.content}`).join("\n\n")
@@ -266,6 +267,8 @@ export async function POST(req: NextRequest) {
 
     const encoder = new TextEncoder();
     let fullReply = "";
+    let inputTokens = 0;
+    let outputTokens = 0;
 
     const readable = new ReadableStream({
       async start(controller) {
@@ -280,6 +283,7 @@ export async function POST(req: NextRequest) {
               messages,
               tools,
               max_tokens: MAX_REPLY_TOKENS,
+              stream_options: { include_usage: true },
             });
 
             // Tool calls arrive split across deltas: `id`/`name` land once, then
@@ -288,6 +292,8 @@ export async function POST(req: NextRequest) {
             let roundText = "";
 
             for await (const part of stream) {
+              inputTokens += part.usage?.prompt_tokens ?? 0;
+              outputTokens += part.usage?.completion_tokens ?? 0;
               const delta = part.choices[0]?.delta;
               if (!delta) continue;
 
@@ -342,6 +348,14 @@ export async function POST(req: NextRequest) {
           log.error("stream failed", e, { botId });
           controller.enqueue(encoder.encode("\n[Sorry — something went wrong. Please try again.]"));
         } finally {
+          void recordOpenAIUsage({
+            userId: bot.userId,
+            botId,
+            feature: "chat",
+            model: chatModel,
+            inputTokens,
+            outputTokens,
+          });
           controller.close();
         }
       },

@@ -26,7 +26,6 @@ const envSchema = z.object({
 
   // Stripe (REQUIRED for payments)
   STRIPE_SECRET_KEY: z.string().min(1, "STRIPE_SECRET_KEY is required"),
-  NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: z.string().min(1, "NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY is required"),
   STRIPE_WEBHOOK_SECRET: z.string().min(1, "STRIPE_WEBHOOK_SECRET is required"),
 
   // Stripe Price IDs (REQUIRED for checkout)
@@ -51,9 +50,6 @@ const envSchema = z.object({
   RESEND_API_KEY: z.string().optional(),
   WIDGET_ALLOWED_ORIGINS: z.string().optional(),
 
-  // Paystack (optional)
-  PAYSTACK_SECRET_KEY: z.string().optional(),
-  NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY: z.string().optional(),
 
   // Calendar (optional)
   GOOGLE_CLIENT_ID: z.string().optional(),
@@ -90,7 +86,7 @@ export function getValidatedEnv(): Env {
     if (error instanceof z.ZodError) {
       const missingVars = error.issues.map((e) => `  - ${e.path.join(".")}: ${e.message}`).join("\n");
 
-      console.error("\nL Environment validation failed:\n");
+      console.error("\nEnvironment validation failed:\n");
       console.error(missingVars);
       console.error("\nPlease check your .env file and ensure all required variables are set.");
       console.error("See .env.example for reference.\n");
@@ -116,48 +112,45 @@ export function validateProductionEnv(): void {
 
   // Ensure production Stripe keys (not test keys)
   if (env.STRIPE_SECRET_KEY.startsWith("sk_test_")) {
-    errors.push("L STRIPE_SECRET_KEY: Using TEST key in production! Replace with live key (sk_live_...)");
-  }
-  if (env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY.startsWith("pk_test_")) {
-    errors.push("L NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: Using TEST key in production! Replace with live key (pk_live_...)");
+    errors.push("STRIPE_SECRET_KEY: Using TEST key in production! Replace with live key (sk_live_...)");
   }
 
   // Ensure production Clerk keys (not test keys)
   if (env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY.includes("_test_")) {
-    errors.push("L NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: Using TEST key in production! Replace with live key");
+    errors.push("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: Using TEST key in production! Replace with live key");
   }
   if (env.CLERK_SECRET_KEY.includes("_test_")) {
-    errors.push("L CLERK_SECRET_KEY: Using TEST key in production! Replace with live key");
+    errors.push("CLERK_SECRET_KEY: Using TEST key in production! Replace with live key");
   }
 
   // Ensure Upstash is configured (required for rate limiting)
   if (!env.UPSTASH_REDIS_REST_URL || !env.UPSTASH_REDIS_REST_TOKEN) {
-    errors.push("L UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are REQUIRED in production for distributed rate limiting");
+    errors.push("UPSTASH_REDIS_REST_URL and UPSTASH_REDIS_REST_TOKEN are REQUIRED in production for distributed rate limiting");
   }
 
   // Ensure HTTPS for production URL
   if (!env.NEXT_PUBLIC_APP_URL.startsWith("https://")) {
-    errors.push("L NEXT_PUBLIC_APP_URL must use HTTPS in production");
+    errors.push("NEXT_PUBLIC_APP_URL must use HTTPS in production");
   }
 
   // Warn if health check secret is missing
   if (!env.HEALTH_CHECK_SECRET) {
-    console.warn("   HEALTH_CHECK_SECRET is not set. Health check endpoint will be public.");
+    console.warn("Warning: HEALTH_CHECK_SECRET is not set. Health check endpoint will be public.");
   }
 
   // Warn if CORS is wide open
   if (!env.WIDGET_ALLOWED_ORIGINS) {
-    console.warn("   WIDGET_ALLOWED_ORIGINS is not set. Widget will accept requests from any origin.");
+    console.warn("Warning: WIDGET_ALLOWED_ORIGINS is not set. Widget will accept requests from any origin.");
   }
 
   if (errors.length > 0) {
-    console.error("\nL Production environment validation failed:\n");
+    console.error("\nProduction environment validation failed:\n");
     errors.forEach((err) => console.error(err));
     console.error("\nFix these issues before deploying to production!\n");
     throw new Error("Production environment validation failed");
   }
 
-  console.log(" Production environment validation passed");
+  console.log("Success: Production environment validation passed");
 }
 
 /**

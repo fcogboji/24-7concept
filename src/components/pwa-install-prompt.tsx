@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -90,7 +91,7 @@ export function PWAInstallPrompt() {
 
       <div className="flex items-start gap-4 pr-6">
         <div className="flex-shrink-0">
-          <img src="/icon-192.png" alt="Faztino" className="w-12 h-12 rounded-lg" />
+          <Image src="/icon-192.png" alt="Faztino" width={48} height={48} className="h-12 w-12 rounded-lg" />
         </div>
         <div className="flex-1">
           <h3 className="font-semibold text-gray-900">Add Faztino to Home Screen</h3>

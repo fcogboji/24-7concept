@@ -38,7 +38,6 @@ const required = [
   'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
   'CLERK_SECRET_KEY',
   'STRIPE_SECRET_KEY',
-  'NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY',
   'STRIPE_WEBHOOK_SECRET',
   'SECRET_ENCRYPTION_KEY',
   'CRON_SECRET',
@@ -97,7 +96,7 @@ try {
   const { execSync } = require('child_process');
   execSync('npm audit --production --audit-level=high', { stdio: 'inherit' });
   success('No high-severity vulnerabilities in production dependencies');
-} catch (e) {
+} catch {
   error('npm audit found vulnerabilities. Run: npm audit fix');
 }
 

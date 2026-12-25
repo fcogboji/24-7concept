@@ -52,5 +52,12 @@ export async function PATCH(
     },
   });
 
+  if (parsed.data.status && parsed.data.status !== "new") {
+    await prisma.assistantAction.updateMany({
+      where: { leadId: id, kind: { in: ["lead_followup", "lead_draft"] }, state: "pending" },
+      data: { state: "dismissed" },
+    });
+  }
+
   return NextResponse.json({ ok: true, lead: updated });
 }

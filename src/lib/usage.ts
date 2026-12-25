@@ -5,6 +5,7 @@ import {
   allowancesForPlan,
   startOfUtcMonth,
   subscriptionIsActive,
+  TRIAL_ALLOWANCES,
 } from "@/lib/plan";
 import { getLogger } from "@/lib/logger";
 
@@ -16,16 +17,23 @@ export type PhoneCallDecision =
 
 export type UsageSnapshot = {
   plan: string;
+  trial: boolean;
   chatUsed: number;
   chatLimit: number;
   phoneMinutesUsed: number;
   phoneMinutesLimit: number;
   concurrent: number;
   concurrentLimit: number;
+  phoneNumbersUsed: number;
+  phoneNumbersIncluded: number;
+  phoneNumbersExtra: number;
+  openAiCostUsd: number;
+  vapiCostUsd: number;
+  phoneNumberCostUsd: number;
+  estimatedProviderSpendUsd: number;
 };
 
-async function phoneMinutesUsedThisMonth(userId: string, excludeVapiCallId?: string): Promise<number> {
-  const since = startOfUtcMonth();
+async function phoneMinutesUsedSince(userId: string, since: Date, excludeVapiCallId?: string): Promise<number> {
   const [completed, live] = await Promise.all([
     prisma.callSession.aggregate({
       where: {
@@ -39,6 +47,7 @@ async function phoneMinutesUsedThisMonth(userId: string, excludeVapiCallId?: str
     prisma.callSession.count({
       where: {
         bot: { userId },
+        startedAt: { gte: since },
         endedAt: null,
         status: { in: ["ringing", "queued", "in_progress", "in-progress"] },
         ...(excludeVapiCallId ? { NOT: { vapiCallId: excludeVapiCallId } } : {}),
@@ -64,29 +73,49 @@ async function concurrentCalls(userId: string, excludeVapiCallId?: string): Prom
 export async function getWorkspaceUsage(userId: string): Promise<UsageSnapshot | null> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { plan: true, subscriptionStatus: true },
+    select: { plan: true, subscriptionStatus: true, trialStartedAt: true, additionalPhoneLines: true },
   });
   if (!user) return null;
+  const trial = user.subscriptionStatus === "trialing";
+  const since = trial ? user.trialStartedAt ?? startOfUtcMonth() : startOfUtcMonth();
   const limits = allowancesForPlan(user.plan);
-  const [chatUsed, phoneMinutesUsed, concurrent] = await Promise.all([
+  const chatLimit = trial ? TRIAL_ALLOWANCES.chatMessages : limits.chatMessages;
+  const phoneMinutesLimit = trial ? TRIAL_ALLOWANCES.phoneMinutes : limits.phoneMinutes;
+  const [chatUsed, phoneMinutesUsed, concurrent, phoneNumbersUsed, openAiCost, vapiCost] = await Promise.all([
     prisma.message.count({
       where: {
         role: "user",
-        createdAt: { gte: startOfUtcMonth() },
+        createdAt: { gte: since },
         bot: { userId },
       },
     }),
-    phoneMinutesUsedThisMonth(userId),
+    phoneMinutesUsedSince(userId, since),
     concurrentCalls(userId),
+    prisma.phoneConfig.count({ where: { bot: { userId }, e164Number: { not: null } } }),
+    prisma.providerUsage.aggregate({ where: { userId, provider: "openai", createdAt: { gte: startOfUtcMonth() } }, _sum: { costUsd: true } }),
+    prisma.callSession.aggregate({ where: { bot: { userId }, startedAt: { gte: startOfUtcMonth() } }, _sum: { providerCostUsd: true } }),
   ]);
+  const includedLines = user.plan === "starter" || user.plan === "pro" ? 1 : 0;
+  const configuredNumberCost = Number(process.env.PHONE_NUMBER_MONTHLY_COST_USD || 1.15);
+  const phoneNumberCostUsd = phoneNumbersUsed * (Number.isFinite(configuredNumberCost) && configuredNumberCost >= 0 ? configuredNumberCost : 1.15);
+  const openAiCostUsd = openAiCost._sum.costUsd ?? 0;
+  const vapiCostUsd = vapiCost._sum.providerCostUsd ?? 0;
   return {
     plan: user.plan,
+    trial,
     chatUsed,
-    chatLimit: limits.chatMessages,
+    chatLimit,
     phoneMinutesUsed,
-    phoneMinutesLimit: limits.phoneMinutes,
+    phoneMinutesLimit,
     concurrent,
     concurrentLimit: limits.concurrentCalls,
+    phoneNumbersUsed,
+    phoneNumbersIncluded: includedLines,
+    phoneNumbersExtra: user.additionalPhoneLines,
+    openAiCostUsd,
+    vapiCostUsd,
+    phoneNumberCostUsd,
+    estimatedProviderSpendUsd: openAiCostUsd + vapiCostUsd + phoneNumberCostUsd,
   };
 }
 
@@ -96,7 +125,7 @@ export async function canWorkspaceAcceptCall(
 ): Promise<PhoneCallDecision> {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { plan: true, subscriptionStatus: true },
+    select: { plan: true, subscriptionStatus: true, trialStartedAt: true },
   });
   if (!user || !subscriptionIsActive(user.plan, user.subscriptionStatus)) {
     return {
@@ -108,9 +137,12 @@ export async function canWorkspaceAcceptCall(
       concurrentLimit: 0,
     };
   }
+  const trial = user.subscriptionStatus === "trialing";
   const limits = allowancesForPlan(user.plan);
+  const phoneLimit = trial ? TRIAL_ALLOWANCES.phoneMinutes : limits.phoneMinutes;
+  const since = trial ? user.trialStartedAt ?? startOfUtcMonth() : startOfUtcMonth();
   const [usedMinutes, concurrent] = await Promise.all([
-    phoneMinutesUsedThisMonth(userId, excludeVapiCallId),
+    phoneMinutesUsedSince(userId, since, excludeVapiCallId),
     concurrentCalls(userId, excludeVapiCallId),
   ]);
   if (concurrent >= limits.concurrentCalls) {
@@ -118,17 +150,17 @@ export async function canWorkspaceAcceptCall(
       ok: false,
       reason: "concurrency",
       usedMinutes,
-      limitMinutes: limits.phoneMinutes,
+      limitMinutes: phoneLimit,
       concurrent,
       concurrentLimit: limits.concurrentCalls,
     };
   }
-  if (usedMinutes >= limits.phoneMinutes) {
+  if (usedMinutes >= phoneLimit) {
     return {
       ok: false,
       reason: "minutes",
       usedMinutes,
-      limitMinutes: limits.phoneMinutes,
+      limitMinutes: phoneLimit,
       concurrent,
       concurrentLimit: limits.concurrentCalls,
     };

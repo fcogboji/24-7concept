@@ -71,7 +71,7 @@ export default function PrivacyPage() {
                 share visitor data with advertisers.
               </li>
               <li>
-                <strong>Billing:</strong> if you subscribe, our payment providers (Stripe and Paystack) handle card
+                <strong>Billing:</strong> if you subscribe, our payment provider (Stripe) handles card
                 data; we receive identifiers and subscription status. We never see or store your card details.
               </li>
             </ul>
@@ -106,7 +106,7 @@ export default function PrivacyPage() {
             <h2 className="text-base font-semibold text-stone-900">5. Processors & sub-processors</h2>
             <p className="mt-2">
               We use infrastructure and service providers (e.g. hosting, database, email provider, OpenAI for AI
-              processing, Clerk for authentication, Stripe and Paystack for payments). They process data in line with
+              processing, Clerk for authentication, and Stripe for payments). They process data in line with
               our instructions and contracts.
             </p>
           </section>

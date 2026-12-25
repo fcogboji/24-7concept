@@ -19,6 +19,9 @@ model User {
   stripeCustomerId     String?
   stripeSubscriptionId String?
   subscriptionStatus   String?
+  trialStartedAt       DateTime?
+  /// Paid extra phone lines beyond the single line included with each plan.
+  additionalPhoneLines Int                  @default(0)
   createdAt            DateTime             @default(now())
   updatedAt            DateTime             @updatedAt
   bots                 Bot[]
@@ -26,6 +29,9 @@ model User {
   webhooks             Webhook[]
   calendarConnections  CalendarConnection[]
   pushSubscriptions    PushSubscription[]
+  assistantSettings    AssistantSettings?
+  assistantActions     AssistantAction[]
+  providerUsages       ProviderUsage[]
 
   @@index([stripeCustomerId])
   @@index([stripeSubscriptionId])
@@ -46,12 +52,6 @@ model Webhook {
 }
 
 model StripeWebhookEvent {
-  id        String   @id @default(cuid())
-  eventId   String   @unique
-  createdAt DateTime @default(now())
-}
-
-model PaystackWebhookEvent {
   id        String   @id @default(cuid())
   eventId   String   @unique
   createdAt DateTime @default(now())
@@ -121,6 +121,8 @@ model Bot {
   appointments      Appointment[]
   visitorSessions   VisitorSession[]
   callSessions      CallSession[]
+  assistantActions  AssistantAction[]
+  providerUsages    ProviderUsage[]
 
   @@index([userId])
 }
@@ -165,6 +167,7 @@ model Lead {
   source    String   @default("widget")
   createdAt DateTime @default(now())
   bot       Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  assistantActions AssistantAction[]
 
   @@index([botId, createdAt])
   @@index([botId, email])
@@ -246,6 +249,8 @@ model CallSession {
   endedAt       DateTime?
   durationSec   Int?
   recordingUrl  String?   @db.Text
+  providerCostUsd Float?
+  providerCosts   Json?
   summary       String?   @db.Text
   transcript    Json?
   leadId        String?
@@ -253,6 +258,7 @@ model CallSession {
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
   bot           Bot       @relation(fields: [botId], references: [id], onDelete: Cascade)
+  assistantActions AssistantAction[]
 
   @@index([botId, startedAt])
   @@index([botId, status])
@@ -318,6 +324,7 @@ model Appointment {
   bot                  Bot                 @relation(fields: [botId], references: [id], onDelete: Cascade)
   service              Service?            @relation(fields: [serviceId], references: [id], onDelete: SetNull)
   calendarConnection   CalendarConnection? @relation(fields: [calendarConnectionId], references: [id], onDelete: SetNull)
+  assistantActions     AssistantAction[]
 
   @@index([botId, startTime])
   @@index([botId, status])
@@ -362,4 +369,67 @@ model PushSubscription {
 
   @@unique([userId, endpoint])
   @@index([userId])
+}
+
+/// Per-workspace timing for owner-reviewed receptionist follow-ups.
+model AssistantSettings {
+  id                       String   @id @default(cuid())
+  userId                   String   @unique
+  appointmentReminders     Boolean  @default(true)
+  appointmentReminderHours Int      @default(24)
+  leadFollowUps            Boolean  @default(true)
+  leadFollowUpHours        Int      @default(24)
+  updatedAt                DateTime @updatedAt
+  user                     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Provider token and cost records tied to the workspace that caused the spend.
+model ProviderUsage {
+  id            String   @id @default(cuid())
+  userId        String
+  botId         String?
+  provider      String
+  model         String
+  feature       String
+  inputTokens   Int      @default(0)
+  outputTokens  Int      @default(0)
+  costUsd       Float?
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot           Bot?     @relation(fields: [botId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([botId, createdAt])
+  @@index([provider, createdAt])
+}
+
+/// Durable owner review queue for customer emails and manual call backs.
+model AssistantAction {
+  id            String   @id @default(cuid())
+  userId        String
+  botId         String
+  leadId        String?
+  appointmentId String?
+  callSessionId String?
+  kind          String
+  state         String   @default("pending")
+  dedupeKey     String   @unique
+  title         String
+  recipient     String?
+  subject       String?
+  message       String?  @db.Text
+  scheduledFor  DateTime?
+  sentAt        DateTime?
+  lastError     String?  @db.Text
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  bot           Bot      @relation(fields: [botId], references: [id], onDelete: Cascade)
+  lead          Lead?    @relation(fields: [leadId], references: [id], onDelete: SetNull)
+  appointment   Appointment? @relation(fields: [appointmentId], references: [id], onDelete: SetNull)
+  callSession   CallSession? @relation(fields: [callSessionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, state, createdAt])
+  @@index([state, scheduledFor])
+  @@index([botId, kind])
 }

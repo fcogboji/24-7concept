@@ -10,7 +10,7 @@ import {
   syncPhoneAssistantForBot,
 } from "@/lib/phone-lifecycle";
 import { rateLimitAuth } from "@/lib/rate-limit";
-import { subscriptionIsActive } from "@/lib/plan";
+import { phoneNumbersIncludedForPlan, subscriptionIsActive } from "@/lib/plan";
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -85,6 +85,21 @@ export async function PUT(req: NextRequest, context: RouteContext) {
     );
   }
 
+  const currentPhoneConfig = await prisma.phoneConfig.findUnique({ where: { botId: id }, select: { e164Number: true } });
+  const needsNumber = action === "assign_number" || (enabled === true && !currentPhoneConfig?.e164Number);
+  if (needsNumber && !currentPhoneConfig?.e164Number) {
+    const assignedCount = await prisma.phoneConfig.count({
+      where: { bot: { userId: appUser.id }, e164Number: { not: null } },
+    });
+    const lineLimit = phoneNumbersIncludedForPlan(appUser.plan) + appUser.additionalPhoneLines;
+    if (assignedCount >= lineLimit) {
+      return NextResponse.json({
+        error: `Your plan includes ${phoneNumbersIncludedForPlan(appUser.plan)} phone number. Extra lines are ${appUser.plan === "free" ? "available with a paid plan" : "$7 per month"}. Contact hello@faztino.com to add one.`,
+        code: "PHONE_LINE_LIMIT",
+      }, { status: 402 });
+    }
+  }
+
   // Persist settings first
   const settings = {
     ...(greeting !== undefined ? { greeting } : {}),
@@ -104,7 +119,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
   });
 
   try {
-    if (action === "sync" || (enabled === true && action !== "disable" && action !== "release")) {
+    if (action === "sync" || (enabled === true && action !== "disable" && action !== "release" && action !== "assign_number")) {
       if (!isVapiConfigured()) {
         return NextResponse.json(
           {
@@ -115,7 +130,7 @@ export async function PUT(req: NextRequest, context: RouteContext) {
         );
       }
       await syncPhoneAssistantForBot(id);
-      if (action === "assign_number" || (enabled === true && action !== "sync")) {
+      if (enabled === true && action !== "sync") {
         // Assign number when enabling live if they don't have one yet
         const cfg = await prisma.phoneConfig.findUnique({ where: { botId: id } });
         if (!cfg?.e164Number || action === "assign_number") {

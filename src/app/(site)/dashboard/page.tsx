@@ -138,6 +138,16 @@ export default async function DashboardPage({
   const hotRecentCount = recentLeads.filter((lead) =>
     leadTemperature(lead, lead.sessionId ? recentMessagesBySession.get(lead.sessionId) ?? [] : []) === "hot"
   ).length;
+  const [newLeadsToday, nextDayAppointments, missedCallsToday, pendingAssistantActions] = await Promise.all([
+    prisma.lead.count({ where: { bot: { userId: appUser.id }, createdAt: { gte: since24h } } }),
+    prisma.appointment.count({
+      where: { bot: { userId: appUser.id }, status: "confirmed", startTime: { gte: now, lte: new Date(now.getTime() + 24 * 60 * 60 * 1000) } },
+    }),
+    prisma.callSession.count({
+      where: { bot: { userId: appUser.id }, direction: "inbound", status: "no_answer", endedAt: { gte: since24h } },
+    }),
+    prisma.assistantAction.count({ where: { userId: appUser.id, state: "pending" } }),
+  ]);
 
   return (
     <div>
@@ -187,6 +197,21 @@ export default async function DashboardPage({
           </>
         }
       />
+
+      <section className="mb-8 rounded-xl border border-teal-100 bg-gradient-to-r from-teal-50 to-white p-5 shadow-sm" aria-labelledby="brief-heading">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-teal-700">Receptionist brief · last 24 hours</p>
+            <h2 id="brief-heading" className="mt-1 text-lg font-semibold text-gray-900">Here’s what needs your attention</h2>
+            <p className="mt-2 text-sm text-gray-700">
+              {newLeadsToday} new {newLeadsToday === 1 ? "lead" : "leads"}, {nextDayAppointments} upcoming {nextDayAppointments === 1 ? "appointment" : "appointments"}, {missedCallsToday} missed {missedCallsToday === 1 ? "call" : "calls"} and {pendingAssistantActions} item{pendingAssistantActions === 1 ? "" : "s"} waiting for review.
+            </p>
+          </div>
+          <Link href="/dashboard/assistant" className="inline-flex min-h-[42px] items-center rounded-full bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">
+            Review assistant queue
+          </Link>
+        </div>
+      </section>
 
       {!isSubscribed && (
         <div className="mb-8 rounded-xl border border-teal-200 bg-teal-50/60 p-5">

@@ -113,7 +113,11 @@ export async function POST(req: Request, context: RouteContext) {
       const slice = pieces.slice(i, i + batchSize);
       const rows = await Promise.all(
         slice.map(async (content) => {
-          const embedding = await createEmbedding(content);
+          const embedding = await createEmbedding(content, {
+            userId: bot.userId,
+            botId,
+            feature: "text_training",
+          });
           return { botId, content, embedding };
         })
       );

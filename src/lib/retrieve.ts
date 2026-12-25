@@ -20,6 +20,7 @@ export async function getRelevantChunksScored(
   botId: string,
   query: string,
   topK = 8,
+  userId?: string,
 ): Promise<RelevantChunk[]> {
   const sources = await prisma.source.findMany({
     where: { botId },
@@ -28,7 +29,10 @@ export async function getRelevantChunksScored(
 
   if (sources.length === 0) return [];
 
-  const queryEmbedding = await createEmbedding(query);
+  const queryEmbedding = await createEmbedding(
+    query,
+    userId ? { userId, botId, feature: "chat_retrieval" } : undefined,
+  );
 
   const scored = sources.map((s) => ({
     content: s.content,

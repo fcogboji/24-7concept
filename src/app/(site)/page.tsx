@@ -1,9 +1,6 @@
 import Link from "next/link";
-import { headers } from "next/headers";
 import { DemoWidget } from "@/components/demo-widget";
 import { PricingSection } from "@/components/pricing-section";
-import { currencyForCountry } from "@/lib/pricing";
-import { isPaystackEnabled } from "@/lib/paystack-env";
 import { getPublicAppUrl } from "@/lib/public-app-url";
 import { widgetDemoScriptUrl } from "@/lib/widget-embed-snippet";
 import { LegalFooterLinks } from "@/components/legal-footer-links";
@@ -245,9 +242,6 @@ const HERO_META = [
 export default async function HomePage() {
   const appUrl = await getPublicAppUrl();
   const demoWidgetScriptSrc = widgetDemoScriptUrl(appUrl);
-  const h = await headers();
-  const country = h.get("x-vercel-ip-country") ?? h.get("cf-ipcountry") ?? h.get("x-country") ?? null;
-  const currency = isPaystackEnabled() ? currencyForCountry(country) : "USD";
   const promoBannerText = await getPromoBannerText();
 
   return (
@@ -454,7 +448,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <PricingSection currency={currency} />
+        <PricingSection />
 
         {/* --------------------------------- CTA band -------------------------------- */}
         <section className="py-16 md:py-20" style={{ backgroundColor: LAND.ink }}>

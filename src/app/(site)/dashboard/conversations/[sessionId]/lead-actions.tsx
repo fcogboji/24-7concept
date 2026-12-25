@@ -25,6 +25,8 @@ export function LeadActions({
   const [subject, setSubject] = useState(`Following up from ${botName}`);
   const [message, setMessage] = useState(`${suggestedMessage}\n\nBest regards`);
   const [sending, setSending] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+  const [draftActionId, setDraftActionId] = useState<string | null>(null);
   const [emailNote, setEmailNote] = useState<{ text: string; ok: boolean } | null>(null);
 
   async function updateStatus(newStatus: string) {
@@ -45,15 +47,18 @@ export function LeadActions({
     setSending(true);
     setEmailNote(null);
     try {
-      const res = await fetch(`/api/leads/${leadId}/follow-up`, {
+      const res = await fetch(draftActionId ? `/api/assistant/actions/${draftActionId}` : `/api/leads/${leadId}/follow-up`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subject: subject.trim(), message: message.trim() }),
+        body: JSON.stringify(draftActionId
+          ? { action: "approve", subject: subject.trim(), message: message.trim() }
+          : { subject: subject.trim(), message: message.trim() }),
       });
       const data = await res.json();
       if (res.ok) {
         setEmailNote({ text: `Follow-up sent to ${leadEmail}`, ok: true });
         setStatus("followed_up");
+        setDraftActionId(null);
         setShowEmail(false);
       } else {
         setEmailNote({ text: data.error || "Failed to send", ok: false });
@@ -62,6 +67,25 @@ export function LeadActions({
       setEmailNote({ text: "Network error", ok: false });
     }
     setSending(false);
+  }
+
+  async function draftWithAi() {
+    setDrafting(true);
+    setEmailNote(null);
+    try {
+      const res = await fetch(`/api/leads/${leadId}/draft`, { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        setEmailNote({ text: data.error || "Could not create a draft", ok: false });
+      } else {
+        setSubject(data.subject);
+        setMessage(data.message);
+        setDraftActionId(data.actionId);
+      }
+    } catch {
+      setEmailNote({ text: "Network error", ok: false });
+    }
+    setDrafting(false);
   }
 
   const statusLabels: Record<string, string> = {
@@ -122,13 +146,24 @@ export function LeadActions({
       {showEmail && (
         <div className="mt-2 w-full rounded-xl border border-gray-200 bg-gray-50 p-4">
           <p className="mb-1 text-xs font-medium text-gray-500">To: {leadEmail}</p>
-          <button
-            type="button"
-            className="mb-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
-            onClick={() => setMessage(`${suggestedMessage}\n\nBest regards`)}
-          >
-            Use suggested reply
-          </button>
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={drafting}
+              className="rounded-full border border-[#0d9488]/30 bg-white px-3 py-1.5 text-xs font-semibold text-[#0d766e] hover:bg-teal-50 disabled:opacity-50"
+              onClick={draftWithAi}
+            >
+              {drafting ? "Drafting…" : "Draft with AI"}
+            </button>
+            <button
+              type="button"
+              className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50"
+              onClick={() => setMessage(`${suggestedMessage}\n\nBest regards`)}
+            >
+              Use suggested reply
+            </button>
+          </div>
+          <p className="mb-2 text-xs text-gray-500">Review and edit the draft before you send it.</p>
           <input
             type="text"
             className="mb-2 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm outline-none focus:border-[#0d9488]"

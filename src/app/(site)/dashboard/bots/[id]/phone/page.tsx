@@ -45,6 +45,11 @@ export default async function PhonePage({ params }: { params: Promise<{ id: stri
           runs out, calls pause and visitors can still chat or leave a callback.
         </p>
       )}
+      {usage && (
+        <p className="mb-6 text-sm text-gray-600">
+          Phone lines: {usage.phoneNumbersUsed} assigned · {usage.phoneNumbersIncluded} included. Extra line is $7 per month. To add a line, <a className="font-medium text-green-800 underline" href="mailto:hello@faztino.com?subject=Add%20phone%20line">contact support</a>.
+        </p>
+      )}
       <PhoneConfigPanel
         botId={bot.id}
         initial={config}

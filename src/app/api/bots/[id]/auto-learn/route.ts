@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getOrCreateAppUser } from "@/lib/clerk-app-user";
 import { prisma } from "@/lib/prisma";
 import { getOpenAI } from "@/lib/openai";
+import { recordOpenAIUsage } from "@/lib/provider-cost";
 import { crawlWebsiteForTraining } from "@/lib/crawler";
 import { rateLimitTrain } from "@/lib/rate-limit";
 import { canUserTrain } from "@/lib/plan";
@@ -110,6 +111,16 @@ Keep it under 1500 words. Write in third person ("They offer…") so the chatbot
         },
       ],
     });
+    if (completion.usage) {
+      void recordOpenAIUsage({
+        userId: appUser.id,
+        botId,
+        feature: "website_auto_learn",
+        model: "gpt-4o-mini",
+        inputTokens: completion.usage.prompt_tokens,
+        outputTokens: completion.usage.completion_tokens,
+      });
+    }
 
     const summary = completion.choices[0]?.message?.content?.trim() ?? "";
 

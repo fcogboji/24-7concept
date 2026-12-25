@@ -33,6 +33,13 @@ export async function PATCH(req: NextRequest, context: RouteContext) {
     data: { status: parsed.data.status },
   });
 
+  if (parsed.data.status === "cancelled") {
+    await prisma.assistantAction.updateMany({
+      where: { appointmentId: apptId, kind: "appointment_reminder", state: "pending" },
+      data: { state: "dismissed" },
+    });
+  }
+
   void logAudit({
     userId: appUser.id,
     action: `appointment.${parsed.data.status}`,

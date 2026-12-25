@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { formatPrice, PRICING_TIERS, type Currency } from "@/lib/pricing";
+import { formatPrice, PHONE_LINE_ADD_ON, PRICING_TIERS } from "@/lib/pricing";
 import { BTN_FOREST, BTN_FOREST_OUTLINE } from "@/components/brand-logo";
 import { LAND } from "@/lib/brand";
 
@@ -18,7 +18,7 @@ function CheckIcon() {
   );
 }
 
-export function PricingSection({ currency }: { currency: Currency }) {
+export function PricingSection() {
   return (
     <section id="pricing" className="border-t border-gray-100 py-16 md:py-24" style={{ backgroundColor: LAND.greenFaint }}>
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
@@ -32,24 +32,26 @@ export function PricingSection({ currency }: { currency: Currency }) {
           <p className="mx-auto mt-4 max-w-lg text-lg leading-relaxed text-gray-600 sm:text-base">
             Every paid plan starts with a <strong>14-day free trial</strong>. We take your card details to start the
             trial but charge nothing until day 15 — cancel any time before then and you pay nothing.
-            {currency === "NGN"
-              ? " Prices shown in ₦ NGN, billed via Paystack."
-              : " Prices shown in $ USD; cards in other currencies are converted by your bank."}
+            Prices shown in USD. Your card provider may convert the charge to your local currency.
           </p>
 
           <p className="mt-6 text-base font-semibold sm:text-sm" style={{ color: LAND.green }}>
             Simple monthly billing · cancel anytime
           </p>
+          <p className="mt-2 text-sm text-gray-600">14-day trial includes 100 chat replies and 10 phone minutes.</p>
           <p className="mx-auto mt-3 max-w-xl text-base text-gray-500 sm:text-sm">
             Every plan includes the website widget, live chat, booking, WhatsApp, and contact us. Phone minutes
             are metered (chat is generous because it costs far less). Need 10,000 minutes? That&apos;s a custom quote —
             not a cheap unlimited plan.
           </p>
+          <p className="mt-2 text-sm text-gray-500">
+            One phone number is included per workspace. Extra lines: {formatPrice(PHONE_LINE_ADD_ON)} / month.
+          </p>
         </div>
 
         <div className="mt-12 grid gap-6 md:grid-cols-2 md:gap-6 lg:grid-cols-4 lg:gap-5">
           {PRICING_TIERS.map((plan) => {
-            const monthly = plan.monthly[currency];
+            const monthly = plan.monthly;
             const href = plan.enterprise
               ? "mailto:hello@faztino.com?subject=Enterprise%20plan%20enquiry"
               : plan.id
@@ -85,7 +87,7 @@ export function PricingSection({ currency }: { currency: Currency }) {
                   <>
                     <p className="mt-4 flex items-baseline gap-1">
                       <span className="text-5xl font-semibold tracking-tight text-gray-900 sm:text-4xl">
-                        {formatPrice(monthly, currency)}
+                        {formatPrice(monthly)}
                       </span>
                       <span className="text-gray-500">/mo</span>
                     </p>

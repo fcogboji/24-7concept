@@ -1,60 +1,34 @@
-export type Currency = "USD" | "NGN";
-
 export type PlanId = "starter" | "pro";
 
 export type PricingTier = {
   id?: PlanId;
   name: string;
   blurb: string;
-  monthly: Record<Currency, number>;
+  monthly: number;
   features: string[];
   cta: string;
   highlight: boolean;
   enterprise?: boolean;
 };
 
-export function currencyForCountry(country: string | null | undefined): Currency {
-  if (!country) return "USD";
-  return country.toUpperCase() === "NG" ? "NGN" : "USD";
-}
-
-export const CURRENCY_SYMBOL: Record<Currency, string> = {
-  USD: "$",
-  NGN: "₦",
-};
-
-export const CURRENCY_LOCALE: Record<Currency, string> = {
-  USD: "en-US",
-  NGN: "en-NG",
-};
-
-export function formatPrice(amount: number, currency: Currency): string {
-  const symbol = CURRENCY_SYMBOL[currency];
+export function formatPrice(amount: number): string {
   const rounded = Math.round(amount);
-  const withCommas = rounded.toLocaleString(CURRENCY_LOCALE[currency]);
-  return `${symbol}${withCommas}`;
+  return `$${rounded.toLocaleString("en-US")}`;
 }
-
-export const ANNUAL_DISCOUNT = 0.25;
 
 export const TRIAL_PERIOD_DAYS = 14;
 
-/**
- * Paystack cannot vault a card without charging it, so the trial starts with a
- * token charge that we refund as soon as the card is authorized. Keep it small
- * but comfortably above Paystack's minimum card amount.
- */
-export const PAYSTACK_CARD_AUTH_NGN = 100;
+export const PHONE_LINE_ADD_ON = 7;
 
 export const PRICING_TIERS: PricingTier[] = [
   {
     id: "starter",
     name: "Starter",
     blurb: "For small sites testing the waters.",
-    monthly: { USD: 39, NGN: 19000 },
+    monthly: 55,
     features: [
       "500 assistant replies / month",
-      "30 AI phone minutes / month · 1 concurrent call",
+      "30 AI phone minutes / month · 1 concurrent call · 1 phone number",
       "Website widget, live chat, WhatsApp, and click-to-call",
       "Lead capture, booking, and team follow-up",
       "Email support",
@@ -66,10 +40,10 @@ export const PRICING_TIERS: PricingTier[] = [
     id: "pro",
     name: "Pro",
     blurb: "For teams handling real visitor volume.",
-    monthly: { USD: 99, NGN: 49000 },
+    monthly: 159,
     features: [
       "5,000 assistant replies / month",
-      "150 AI phone minutes / month · 3 concurrent calls",
+      "150 AI phone minutes / month · 3 concurrent calls · 1 phone number",
       "Built-in booking + email notifications",
       "Webhook handoff for CRM workflows",
       "Lead, visitor & conversion analytics",
@@ -81,7 +55,7 @@ export const PRICING_TIERS: PricingTier[] = [
   {
     name: "Enterprise",
     blurb: "For large teams with custom needs.",
-    monthly: { USD: 0, NGN: 0 },
+    monthly: 0,
     features: [
       "Custom phone minutes & concurrency",
       "Quoted for 2,000–10,000+ minutes after we know your voice cost",

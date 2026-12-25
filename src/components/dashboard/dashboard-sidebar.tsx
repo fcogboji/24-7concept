@@ -144,6 +144,7 @@ export function DashboardSidebar({
     { href: "/dashboard/calls", label: "Calls", icon: "phone" },
     { href: "/dashboard/leads", label: "Leads", icon: "leads" },
     { href: "/dashboard/appointments", label: "Appointments", icon: "calendar" },
+    { href: "/dashboard/assistant", label: "Assistant queue", icon: "shield" },
     { href: "/dashboard/analytics", label: "Analytics", icon: "dashboard" },
     { href: "/dashboard/visitors", label: "Visitors", icon: "dashboard" },
     { href: "/dashboard/webhooks", label: "Webhooks", icon: "code" },

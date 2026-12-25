@@ -1,9 +1,7 @@
 import Stripe from "stripe";
 import { getAppUrlForStripeRedirects } from "@/lib/public-app-url";
 import { getStripeCheckoutConfigIssue, STRIPE_PRICE_ENV_HINT } from "@/lib/stripe-env";
-import { initTransaction, PAYSTACK_TRIAL_AUTH_PURPOSE } from "@/lib/paystack";
-import { getPaystackPlanCode, isPaystackEnabled } from "@/lib/paystack-env";
-import { PAYSTACK_CARD_AUTH_NGN, TRIAL_PERIOD_DAYS, type PlanId } from "@/lib/pricing";
+import { TRIAL_PERIOD_DAYS, type PlanId } from "@/lib/pricing";
 
 export type CheckoutResult =
   | { ok: true; url: string }
@@ -59,56 +57,5 @@ export async function createStripeCheckoutForUser(
         code: "STRIPE_CHECKOUT_FAILED",
       },
     };
-  }
-}
-
-export async function createPaystackCheckoutForUser(
-  user: { id: string; email: string | null },
-  plan: PlanId = "pro",
-): Promise<CheckoutResult> {
-  if (!user.email) {
-    return { ok: false, status: 401, body: { error: "Unauthorized" } };
-  }
-
-  if (!isPaystackEnabled()) {
-    return {
-      ok: false,
-      status: 503,
-      body: { error: "Paystack is not configured. Set PAYSTACK_SECRET_KEY and NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY." },
-    };
-  }
-
-  const planCode = getPaystackPlanCode(plan);
-  if (!planCode) {
-    const envName = plan === "starter" ? "PAYSTACK_STARTER_PLAN_CODE" : "PAYSTACK_PRO_PLAN_CODE";
-    return {
-      ok: false,
-      status: 503,
-      body: { error: `Paystack ${plan} plan code not set. Create a plan in Paystack dashboard and set ${envName}.` },
-    };
-  }
-
-  const appUrl = (await getAppUrlForStripeRedirects()).replace(/\/$/, "");
-
-  try {
-    // Do NOT pass `plan` here: Paystack would create the subscription and bill
-    // the full amount today. Instead we take a refundable card-authorization
-    // charge, then the webhook creates the subscription with a start_date 14
-    // days out so the first real charge lands on day 15.
-    const result = await initTransaction({
-      email: user.email,
-      amount: PAYSTACK_CARD_AUTH_NGN,
-      channels: ["card"],
-      callbackUrl: `${appUrl}/dashboard?paystack=callback`,
-      metadata: { userId: user.id, plan, purpose: PAYSTACK_TRIAL_AUTH_PURPOSE, planCode },
-    });
-
-    if (!result.status || !result.data?.authorization_url) {
-      return { ok: false, status: 502, body: { error: result.message || "Paystack init failed" } };
-    }
-    return { ok: true, url: result.data.authorization_url };
-  } catch (e) {
-    console.error("[checkout/paystack] failed", e);
-    return { ok: false, status: 502, body: { error: "Paystack checkout failed" } };
   }
 }

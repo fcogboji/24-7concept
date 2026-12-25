@@ -99,12 +99,12 @@ const nextConfig: NextConfig = {
             value: [
               "frame-ancestors *",
               "default-src 'self'",
-              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://challenges.cloudflare.com https://js.stripe.com https://js.paystack.co",
+              "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://challenges.cloudflare.com https://js.stripe.com",
               "style-src 'self' 'unsafe-inline'",
-              "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://clerk-telemetry.com https://challenges.cloudflare.com https://api.stripe.com https://api.paystack.co",
+              "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://clerk-telemetry.com https://challenges.cloudflare.com https://api.stripe.com",
               "img-src 'self' data: blob: https:",
               "font-src 'self' data: https:",
-              "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com https://checkout.paystack.com",
+              "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com",
               "worker-src 'self' blob:",
             ].join("; "),
           },
@@ -131,7 +131,7 @@ const nextConfig: NextConfig = {
           {
             key: "Content-Security-Policy",
             // 'unsafe-inline' is required by Next.js inline runtime/hydration scripts and Tailwind <style> tags.
-            // Clerk + Stripe + Paystack iframes need their hosts in frame-src and connect-src.
+            // Clerk and Stripe iframes need their hosts in frame-src and connect-src.
             // Tightening further (nonces / strict-dynamic) is a Phase 2 follow-up.
             value: [
               "default-src 'self'",
@@ -139,16 +139,16 @@ const nextConfig: NextConfig = {
               "object-src 'none'",
               "frame-ancestors 'self'",
               // Clerk sign-in forms may post to the Frontend API host (custom domain).
-              "form-action 'self' https://clerk.faztino.com https://*.clerk.accounts.dev https://*.clerk.com https://checkout.stripe.com https://checkout.paystack.com",
+              "form-action 'self' https://clerk.faztino.com https://*.clerk.accounts.dev https://*.clerk.com https://checkout.stripe.com",
               "img-src 'self' data: blob: https:",
               "font-src 'self' data: https:",
               "style-src 'self' 'unsafe-inline'",
               // challenges.cloudflare.com hosts Clerk's Turnstile bot-protection widget; the login UI
               // shows "CAPTCHA failed to load" when it is missing from script/frame/connect-src.
-              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://challenges.cloudflare.com https://js.stripe.com https://js.paystack.co`,
-              "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://clerk-telemetry.com https://challenges.cloudflare.com https://api.stripe.com https://api.paystack.co https://*.upstash.io https://*.neon.tech",
+              `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://challenges.cloudflare.com https://js.stripe.com`,
+              "connect-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://clerk-telemetry.com https://challenges.cloudflare.com https://api.stripe.com https://*.upstash.io https://*.neon.tech",
               // Marketing demo video embeds (admin-configurable, host-allowlisted in site-settings.ts).
-              "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com https://checkout.paystack.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.loom.com",
+              "frame-src 'self' https://*.clerk.accounts.dev https://*.clerk.com https://clerk.faztino.com https://challenges.cloudflare.com https://js.stripe.com https://hooks.stripe.com https://www.youtube-nocookie.com https://www.youtube.com https://player.vimeo.com https://www.loom.com",
               "worker-src 'self' blob:",
             ].join("; "),
           },

@@ -74,7 +74,6 @@ npm update sharp@latest
 **Current State:**
 ```
 STRIPE_SECRET_KEY="sk_test_..." # TEST MODE
-NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY="pk_test_..." # TEST MODE
 ```
 
 **Required Actions:**
@@ -232,7 +231,7 @@ datasource db {
 1. ✅ **Strong CSP headers** configured in `next.config.ts`
 2. ✅ **SSRF protection** in `url-safety.ts`
 3. ✅ **Rate limiting** infrastructure in place (Upstash)
-4. ✅ **Webhook signature verification** (Stripe, Paystack)
+4. ✅ **Webhook signature verification** (Stripe)
 5. ✅ **AES-256-GCM encryption** for webhook secrets
 6. ✅ **SQL injection protection** via Prisma ORM
 7. ✅ **HSTS, X-Frame-Options, X-Content-Type-Options** headers

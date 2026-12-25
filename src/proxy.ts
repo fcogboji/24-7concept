@@ -38,7 +38,6 @@ const isPublicRoute = createRouteMatcher([
   // Payment webhooks are server-to-server: they carry no Clerk session and must bypass
   // auth. Both verify their provider signature before trusting anything in the body.
   "/api/stripe/webhook(.*)",
-  "/api/paystack/webhook(.*)",
   // Vapi voice tools + end-of-call reports (HMAC verified in route).
   "/api/vapi/webhook(.*)",
   // Scheduled jobs carry no Clerk session either; they authenticate with CRON_SECRET.
