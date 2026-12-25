@@ -30,6 +30,11 @@ const AVAILABLE: Capability[] = [
     icon: "booking",
   },
   {
+    title: "Follow-ups with your approval",
+    body: "AI drafts lead emails and queues appointment reminders and missed-call callbacks. Review and approve every customer email before it sends.",
+    icon: "leads",
+  },
+  {
     title: "Analytics & visitor insights",
     body: "Tracks conversations, conversion, visitor sources, devices, countries, and popular pages.",
     icon: "analytics",

@@ -284,9 +284,9 @@ export default async function HomePage() {
                   className="mx-auto mt-7 max-w-xl text-lg leading-relaxed lg:mx-0"
                   style={{ color: LAND.body }}
                 >
-                  Faztino answers website chats and phone calls, responds to common questions, captures lead details,
-                  and can book appointments when booking is enabled. It keeps helping customers while you focus on
-                  running your business.
+                  Faztino answers website chats and phone calls, captures leads, and can book appointments when
+                  booking is enabled. It also drafts follow-ups and queues appointment reminders and missed-call
+                  callbacks for your review before anything is sent.
                 </p>
 
                 <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
