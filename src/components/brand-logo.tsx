@@ -66,6 +66,9 @@ export const BTN_LANDING_HERO =
 export const BTN_FOREST = "btn-forest text-white";
 export const BTN_FOREST_OUTLINE = "btn-forest-outline";
 
+/** Gold CTA for the navy home-page hero band; see globals.css `.btn-gold`. */
+export const BTN_GOLD = "btn-gold";
+
 /** Inline gradient when a className alone is awkward (e.g. style= props). */
 export const BRAND_MIX_GRADIENT =
   "linear-gradient(120deg, #00A09D 0%, #00A3D3 28%, #714B67 62%, #F0A202 100%)";

@@ -61,13 +61,13 @@ export function AppointmentsList({ appointments: initial }: { appointments: Appo
   return (
     <div>
       {/* Filter tabs */}
-      <div className="mb-4 flex gap-1.5">
+      <div className="mb-4 flex flex-wrap gap-2">
         {["all", "confirmed", "completed", "cancelled"].map((s) => (
           <button
             key={s}
             type="button"
             onClick={() => setFilter(s)}
-            className={`rounded-full px-3 py-1.5 text-xs font-medium capitalize transition-colors ${
+            className={`min-h-10 rounded-full px-4 py-2 text-sm font-medium capitalize transition-colors touch-manipulation ${
               filter === s
                 ? "btn-brand text-white"
                 : "bg-gray-100 text-gray-600 hover:bg-gray-200"
@@ -108,20 +108,20 @@ export function AppointmentsList({ appointments: initial }: { appointments: Appo
                     {appt.phone && <span>{appt.phone}</span>}
                   </div>
                 </div>
-                <div className="flex gap-1.5">
+                <div className="flex flex-wrap gap-2">
                   {appt.status === "confirmed" && (
                     <>
                       <button
                         type="button"
                         onClick={() => updateStatus(appt, "completed")}
-                        className="rounded-lg bg-gray-100 px-2.5 py-1.5 text-xs font-medium text-gray-700 hover:bg-gray-200"
+                        className="min-h-10 rounded-lg bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200 touch-manipulation"
                       >
                         Complete
                       </button>
                       <button
                         type="button"
                         onClick={() => updateStatus(appt, "cancelled")}
-                        className="rounded-lg bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-600 hover:bg-red-100"
+                        className="min-h-10 rounded-lg bg-red-50 px-3 py-2 text-sm font-medium text-red-600 hover:bg-red-100 touch-manipulation"
                       >
                         Cancel
                       </button>

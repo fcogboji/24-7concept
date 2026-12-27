@@ -12,7 +12,7 @@ export default async function AdminLandingPage() {
         Landing page
       </h1>
       <p className="mt-1 text-sm text-stone-600">
-        Manage the public landing page content, including the promo line above the navigation and the demo video shown under the hero on{" "}
+        Manage the public landing page content, including the promo line above the navigation and the public product video on{" "}
         <Link href="/" className="font-medium text-teal-800 underline" target="_blank" rel="noreferrer">
           the public site
         </Link>

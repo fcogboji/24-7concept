@@ -52,19 +52,19 @@ export function CalendarConnectionsPanel({ connections: initialConnections }: Pr
   const hasMicrosoft = connections.some((c) => c.provider === "microsoft");
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6 p-6">
+    <div className="mx-auto max-w-2xl space-y-5 p-4 sm:space-y-6 sm:p-6">
       {/* Connected Calendars */}
       {connections.length > 0 && (
-        <div className="bg-white rounded-lg border border-gray-200 p-6">
+        <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-6">
           <h3 className="font-semibold text-lg mb-4">Connected Calendars</h3>
           <div className="space-y-4">
             {connections.map((conn) => (
               <div
                 key={conn.id}
-                className="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
+                className="flex flex-col items-stretch gap-3 rounded-lg bg-gray-50 p-4 sm:flex-row sm:items-center sm:justify-between"
               >
-                <div className="flex items-center gap-4">
-                  <div className="w-10 h-10 rounded-full bg-blue-100 flex items-center justify-center">
+                <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-100">
                     {conn.provider === "google" ? (
                       <svg className="w-5 h-5" viewBox="0 0 24 24">
                         <path
@@ -93,8 +93,8 @@ export function CalendarConnectionsPanel({ connections: initialConnections }: Pr
                       </svg>
                     )}
                   </div>
-                  <div>
-                    <p className="font-medium">{conn.email}</p>
+                  <div className="min-w-0">
+                    <p className="break-all font-medium">{conn.email}</p>
                     <p className="text-sm text-gray-500 capitalize">
                       {conn.provider} Calendar
                       {conn.calendarName && ` • ${conn.calendarName}`}
@@ -104,7 +104,7 @@ export function CalendarConnectionsPanel({ connections: initialConnections }: Pr
                 <button
                   onClick={() => handleDisconnect(conn.id)}
                   disabled={disconnecting === conn.id}
-                  className="px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-md disabled:opacity-50"
+                  className="min-h-11 self-start rounded-md px-4 py-2 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50 touch-manipulation"
                 >
                   {disconnecting === conn.id ? "Disconnecting..." : "Disconnect"}
                 </button>
@@ -115,7 +115,7 @@ export function CalendarConnectionsPanel({ connections: initialConnections }: Pr
       )}
 
       {/* Connect New Calendar */}
-      <div className="bg-white rounded-lg border border-gray-200 p-6">
+      <div className="rounded-lg border border-gray-200 bg-white p-4 sm:p-6">
         <h3 className="font-semibold text-lg mb-4">
           {connections.length === 0 ? "Connect Your Calendar" : "Add Another Calendar"}
         </h3>
@@ -128,7 +128,7 @@ export function CalendarConnectionsPanel({ connections: initialConnections }: Pr
           <button
             onClick={handleConnectGoogle}
             disabled={hasGoogle}
-            className="flex items-center justify-center gap-3 px-6 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex min-h-12 items-center justify-center gap-3 rounded-lg border-2 border-gray-300 px-4 py-3 text-center hover:border-blue-500 hover:bg-blue-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation sm:px-6"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path
@@ -156,7 +156,7 @@ export function CalendarConnectionsPanel({ connections: initialConnections }: Pr
           <button
             onClick={handleConnectMicrosoft}
             disabled={hasMicrosoft}
-            className="flex items-center justify-center gap-3 px-6 py-3 border-2 border-gray-300 rounded-lg hover:border-blue-500 hover:bg-blue-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex min-h-12 items-center justify-center gap-3 rounded-lg border-2 border-gray-300 px-4 py-3 text-center hover:border-blue-500 hover:bg-blue-50 transition-colors disabled:opacity-50 disabled:cursor-not-allowed touch-manipulation sm:px-6"
           >
             <svg className="w-5 h-5" viewBox="0 0 24 24">
               <path fill="#F25022" d="M1 1h10v10H1z" />

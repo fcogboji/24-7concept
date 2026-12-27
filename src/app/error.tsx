@@ -5,10 +5,10 @@ import Link from "next/link";
 
 export default function Error({
   error,
-  unstable_retry,
+  retry,
 }: {
   error: Error & { digest?: string };
-  unstable_retry: () => void;
+  retry: () => void;
 }) {
   useEffect(() => {
     console.error("[app/error]", error);
@@ -35,7 +35,7 @@ export default function Error({
       <div className="mt-8 flex flex-col gap-3 sm:flex-row">
         <button
           type="button"
-          onClick={() => unstable_retry()}
+          onClick={() => retry()}
           className="btn-brand inline-flex min-h-[48px] items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white"
         >
           Try again

@@ -3,15 +3,14 @@
 import { useAuth, useClerk } from "@clerk/nextjs";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { BrandLogo, BTN_FOREST } from "@/components/brand-logo";
+import { BrandLogo, BTN_FOREST, BTN_GOLD } from "@/components/brand-logo";
 import { useClerkAdminNav } from "@/hooks/use-clerk-admin-nav";
-import { LAND } from "@/lib/brand";
+import { BRAND } from "@/lib/brand";
 
 const links = [
-  { href: "#features", label: "Features" },
   { href: "#how", label: "How it works" },
-  { href: "#early-access", label: "Channels" },
-  { href: "#pricing", label: "Pricing" },
+  { href: "#industries", label: "Who it's for" },
+  { href: "#demo-section", label: "Book a demo" },
 ] as const;
 
 export function MarketingHeader({ promoText }: { promoText: string }) {
@@ -32,7 +31,7 @@ export function MarketingHeader({ promoText }: { promoText: string }) {
   return (
     <>
       {promoText ? (
-        <div className="px-4 py-2 text-center text-xs font-semibold tracking-wide text-white sm:text-sm" style={{ backgroundColor: LAND.green }}>
+        <div className="px-4 py-2 text-center text-xs font-semibold tracking-wide text-white sm:text-sm" style={{ backgroundColor: BRAND.orange }}>
           {promoText}
         </div>
       ) : null}
@@ -81,9 +80,9 @@ export function MarketingHeader({ promoText }: { promoText: string }) {
                 </Link>
                 <Link
                   href="/register"
-                  className={`rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-sm ${BTN_FOREST}`}
+                  className="rounded-full bg-slate-100 px-5 py-2.5 text-sm font-semibold text-[#132a4a] shadow-sm transition-colors hover:bg-slate-200"
                 >
-                  Start Free Trial
+                  Try free
                 </Link>
               </>
             )}
@@ -200,10 +199,10 @@ export function MarketingHeader({ promoText }: { promoText: string }) {
                 </Link>
                 <Link
                   href="/register"
-                  className={`mt-3 rounded-full px-4 py-3.5 text-center text-lg font-semibold text-white ${BTN_FOREST}`}
+                  className={`mt-3 rounded-full px-4 py-3.5 text-center text-lg font-bold ${BTN_GOLD}`}
                   onClick={() => setOpen(false)}
                 >
-                  Start Free Trial
+                  Start free trial
                 </Link>
               </>
             )}
